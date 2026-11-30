@@ -1,57 +1,101 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
-
-<title>Bike Wiring 3D</title>
-
+<meta name="theme-color" content="#080d18">
+<title>Bike Wiring 3D | Garage</title>
 <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-<header>
-  <h1>🏍 BIKE WIRING 3D</h1>
-  <p>Motorcycle Electrical Learning System</p>
-</header>
+<div class="app-shell">
 
-<nav>
-  <button onclick="showBikes()">Bike Models</button>
-  <button onclick="showParts()">Parts Details</button>
-  <button onclick="showAdmin()">Admin Panel</button>
-</nav>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">🏍️</div>
+      <div>
+        <h2>BIKE<span>WIRING</span></h2>
+        <small>3D GARAGE SYSTEM</small>
+      </div>
+    </div>
 
-<main>
+    <div class="side-label">WORKSPACE</div>
 
-  <div class="panel">
-    <h2>🔍 Search Components</h2>
-    <input
-      id="search"
-      type="text"
-      placeholder="Search Battery, ECU, Fuse..."
-      oninput="searchParts()">
+    <button class="nav-btn active" onclick="showDashboard()">
+      <span>◈</span> Dashboard
+    </button>
+    <button class="nav-btn" onclick="showBikes()">
+      <span>🏍</span> Bike Models
+    </button>
+    <button class="nav-btn" onclick="showParts()">
+      <span>⚙</span> Parts Library
+    </button>
+    <button class="nav-btn" onclick="showAdmin()">
+      <span>▣</span> Admin Panel
+    </button>
+
+    <div class="side-bottom">
+      <div class="status-card">
+        <span class="status-dot"></span>
+        SYSTEM ONLINE
+        <small>3D ENGINE READY</small>
+      </div>
+      <p>BIKE WIRING 3D</p>
+      <small>Version 2.0</small>
+    </div>
+  </aside>
+
+  <div class="main-area">
+
+    <header class="topbar">
+      <div class="top-left">
+        <button class="menu-btn" onclick="toggleMenu()">☰</button>
+        <div>
+          <div class="top-title">3D MOTORCYCLE GARAGE</div>
+          <small>Explore • Learn • Diagnose</small>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div class="online-label">
+          <span class="status-dot"></span> ONLINE
+        </div>
+        <div class="profile">A</div>
+      </div>
+    </header>
+
+    <main class="page-content">
+
+      <div class="welcome-row">
+        <div>
+          <div class="eyebrow">WELCOME TO YOUR WORKSHOP</div>
+          <h1>Explore Your <span>Machine.</span></h1>
+          <p>Interactive motorcycle electrical learning platform.</p>
+        </div>
+        <div class="date-tag">⚡ 3D EXPERIENCE</div>
+      </div>
+
+      <section class="search-panel">
+        <span>⌕</span>
+        <input id="search" type="search"
+          placeholder="Search Battery, ECU, Fuse, Sensor..."
+          oninput="searchParts()">
+        <small>SEARCH PARTS</small>
+      </section>
+
+      <div id="content"></div>
+
+      <footer class="footer">
+        <span>BIKE WIRING 3D © 2026</span>
+        <span>BUILT FOR MOTORCYCLE LEARNING</span>
+      </footer>
+
+    </main>
   </div>
+</div>
 
-  <div id="content" class="panel">
-    <h2>Welcome to Bike Wiring 3D</h2>
-    <p>Select your motorcycle model.</p>
-    <button onclick="showBikes()">Explore Bike Models</button>
-  </div>
-
-</main>
-
-<footer>
-  <p>Bike Wiring 3D | Motorcycle Learning System</p>
-</footer>
-
-<!-- THREE JS 3D LIBRARY -->
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-
-<!-- APPLICATION CODE -->
 <script src="./app.js"></script>
-
 </body>
 </html>
