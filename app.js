@@ -2,6 +2,7 @@
 "use strict";
 
 // BIKE WIRING 3D
+// TVS APACHE RTR 160 4V - 3D MODEL
 
 const bikes = [
   "TVS Apache RTR 160 2V",
@@ -31,168 +32,19 @@ function getContent() {
   return document.getElementById("content");
 }
 
-// BIKE LIST
 function showBikes() {
   getContent().innerHTML = `
     <h2>🏍 Select Bike Model</h2>
-    ${bikes.map((bike, index) => `
+    ${bikes.map((bike, i) => `
       <div class="panel">
         <h3>${bike}</h3>
-        <button onclick="showDiagram(${index})">
-          ⚡ Open Wiring Diagram
-        </button>
-        <button onclick="show3DBike(${index})">
-          🏍 Open 3D Bike Model
-        </button>
+        <button onclick="showDiagram(${i})">⚡ Wiring Diagram</button>
+        <button onclick="show3DBike(${i})">🏍 Open 3D Model</button>
       </div>
     `).join("")}
   `;
 }
 
-// WIRING DIAGRAM
-function showDiagram(index) {
-  getContent().innerHTML = `
-    <h2>⚡ ${bikes[index]} Wiring Diagram</h2>
-    <div class="panel">
-      <svg viewBox="0 0 340 360" width="100%">
-        <g fill="#087da8" stroke="white" stroke-width="2">
-          <rect x="100" y="20" width="140" height="45" rx="8"/>
-          <rect x="100" y="105" width="140" height="45" rx="8"/>
-          <rect x="100" y="190" width="140" height="45" rx="8"/>
-          <rect x="100" y="275" width="140" height="45" rx="8"/>
-        </g>
-        <g fill="white" font-size="14" text-anchor="middle">
-          <text x="170" y="48">BATTERY</text>
-          <text x="170" y="133">MAIN FUSE</text>
-          <text x="170" y="218">IGNITION</text>
-          <text x="170" y="303">ECU</text>
-        </g>
-        <g stroke="#00d9ff" stroke-width="4" fill="none">
-          <path d="M170 65 V105 M170 150 V190 M170 235 V275"/>
-        </g>
-      </svg>
-      <p>Illustrative electrical circuit.</p>
-      <p>Actual wiring may differ by model and variant.
-      Verify using the correct factory service manual.</p>
-    </div>
-    <button onclick="showBikes()">⬅ Back to Bikes</button>
-  `;
-}
-
-// 3D BIKE MODEL
-function show3DBike(index) {
-  getContent().innerHTML = `
-    <h2>🏍 ${bikes[index]} - 3D Model</h2>
-    <div class="panel">
-      <p>Drag the model to rotate. Pinch to zoom.</p>
-      <div id="bike3d"
-        style="width:100%;height:350px;background:#101827;border-radius:12px;overflow:hidden;">
-      </div>
-      <p>3D demonstration model, not an exact factory bike model.</p>
-    </div>
-    <button onclick="showBikes()">⬅ Back to Bikes</button>
-  `;
-
-  load3D();
-}
-
-function load3D() {
-  const area = document.getElementById("bike3d");
-
-  if (!window.THREE) {
-    area.innerHTML = `
-      <p style="color:white;padding:20px">
-        3D library load nahi hui. Internet connection check karo.
-      </p>`;
-    return;
-  }
-
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x101827);
-
-  const camera = new THREE.PerspectiveCamera(
-    45, area.clientWidth / area.clientHeight, 0.1, 1000
-  );
-  camera.position.set(4, 3, 6);
-
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setSize(area.clientWidth, area.clientHeight);
-  area.appendChild(renderer.domElement);
-
-  scene.add(new THREE.AmbientLight(0xffffff, 1.5));
-
-  const light = new THREE.DirectionalLight(0xffffff, 2);
-  light.position.set(5, 8, 5);
-  scene.add(light);
-
-  const bike = new THREE.Group();
-
-  function wheel(x) {
-    const geometry = new THREE.TorusGeometry(0.65, 0.09, 12, 40);
-    const material = new THREE.MeshStandardMaterial({
-      color: 0x222222
-    });
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(x, 0.75, 0);
-    bike.add(mesh);
-  }
-
-  wheel(-1.5);
-  wheel(1.5);
-
-  function part(x, y, z, sx, sy, sz, color) {
-    const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(sx, sy, sz),
-      new THREE.MeshStandardMaterial({ color })
-    );
-    mesh.position.set(x, y, z);
-    bike.add(mesh);
-  }
-
-  part(0, 1.2, 0, 2.4, 0.15, 0.15, 0xff3333);
-  part(0, 1.6, 0, 0.9, 0.5, 0.5, 0x087da8);
-  part(-0.5, 0.9, 0, 0.8, 0.4, 0.5, 0x777777);
-  part(1.5, 1.5, 0, 0.12, 1.5, 0.12, 0xcccccc);
-  part(-1.5, 1.5, 0, 0.12, 1.5, 0.12, 0xcccccc);
-
-  scene.add(bike);
-
-  let dragging = false;
-  let previousX = 0;
-  let previousY = 0;
-
-  renderer.domElement.addEventListener("pointerdown", e => {
-    dragging = true;
-    previousX = e.clientX;
-    previousY = e.clientY;
-  });
-
-  renderer.domElement.addEventListener("pointerup", () => {
-    dragging = false;
-  });
-
-  renderer.domElement.addEventListener("pointermove", e => {
-    if (!dragging) return;
-    bike.rotation.y += (e.clientX - previousX) * 0.01;
-    bike.rotation.x += (e.clientY - previousY) * 0.01;
-    previousX = e.clientX;
-    previousY = e.clientY;
-  });
-
-  renderer.domElement.addEventListener("wheel", e => {
-    camera.position.z += e.deltaY * 0.005;
-    camera.position.z = Math.max(3, Math.min(12, camera.position.z));
-  });
-
-  function animate() {
-    requestAnimationFrame(animate);
-    renderer.render(scene, camera);
-  }
-
-  animate();
-}
-
-// PARTS DETAILS
 function showParts() {
   getContent().innerHTML = `
     <h2>🔧 Electrical Parts</h2>
@@ -205,13 +57,9 @@ function showParts() {
   `;
 }
 
-// SEARCH
 function searchParts() {
   const value = document.getElementById("search").value.toLowerCase();
-
-  const results = parts.filter(p =>
-    p[0].toLowerCase().includes(value)
-  );
+  const results = parts.filter(p => p[0].toLowerCase().includes(value));
 
   getContent().innerHTML = `
     <h2>🔍 Search Results</h2>
@@ -224,10 +72,369 @@ function searchParts() {
   `;
 }
 
-// ADMIN
 function showAdmin() {
   getContent().innerHTML = `
     <h2>⚙️ Admin Panel</h2>
     <p>Admin features coming soon.</p>
   `;
+}
+
+function showDiagram(index) {
+  getContent().innerHTML = `
+    <h2>⚡ ${bikes[index]} Wiring</h2>
+    <div class="panel">
+      <p>Illustrative electrical circuit</p>
+      <svg viewBox="0 0 320 350" width="100%">
+        <g fill="#087da8" stroke="white" stroke-width="2">
+          <rect x="90" y="15" width="140" height="45" rx="7"/>
+          <rect x="90" y="105" width="140" height="45" rx="7"/>
+          <rect x="90" y="195" width="140" height="45" rx="7"/>
+          <rect x="90" y="285" width="140" height="45" rx="7"/>
+        </g>
+        <g fill="white" font-size="13" text-anchor="middle">
+          <text x="160" y="43">BATTERY</text>
+          <text x="160" y="133">MAIN FUSE</text>
+          <text x="160" y="223">IGNITION</text>
+          <text x="160" y="313">ECU</text>
+        </g>
+        <g stroke="#00d9ff" stroke-width="4" fill="none">
+          <path d="M160 60 V105 M160 150 V195 M160 240 V285"/>
+        </g>
+      </svg>
+      <p>Illustrative diagram only. Verify actual connections with the correct factory service manual.</p>
+    </div>
+    <button onclick="showBikes()">⬅ Back</button>
+  `;
+}
+
+// 3D MOTORCYCLE
+function show3DBike(index) {
+  getContent().innerHTML = `
+    <h2>🏍 ${bikes[index]} - 3D MODEL</h2>
+    <div class="panel">
+      <p>Drag to rotate. Pinch or use mouse wheel to zoom.</p>
+      <div id="bike3d"
+        style="width:100%;height:420px;background:#101827;border-radius:12px;overflow:hidden;touch-action:none;">
+      </div>
+      <button onclick="resetBikeView()">Reset View</button>
+      <p>Conceptual RTR 160 4V-inspired learning model, not factory CAD data.</p>
+    </div>
+    <button onclick="showBikes()">⬅ Back to Bikes</button>
+  `;
+
+  createApache3D();
+}
+
+let bikeCamera = null;
+let bikeScene = null;
+let bikeRenderer = null;
+let bikeGroup = null;
+
+function createApache3D() {
+  const area = document.getElementById("bike3d");
+
+  if (!window.THREE) {
+    area.innerHTML = "<p style='color:white;padding:20px'>3D library load nahi hui. Internet check karo.</p>";
+    return;
+  }
+
+  const THREE = window.THREE;
+
+  bikeScene = new THREE.Scene();
+  bikeScene.background = new THREE.Color(0x101827);
+
+  bikeCamera = new THREE.PerspectiveCamera(
+    40, area.clientWidth / area.clientHeight, 0.1, 100
+  );
+
+  bikeCamera.position.set(3.8, 2.6, 6.8);
+  bikeCamera.lookAt(0, 1, 0);
+
+  bikeRenderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: false
+  });
+
+  bikeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  bikeRenderer.setSize(area.clientWidth, area.clientHeight);
+  area.appendChild(bikeRenderer.domElement);
+
+  bikeScene.add(new THREE.HemisphereLight(0xffffff, 0x303040, 2));
+
+  const light = new THREE.DirectionalLight(0xffffff, 2.5);
+  light.position.set(4, 8, 6);
+  bikeScene.add(light);
+
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(200, 200),
+    new THREE.MeshStandardMaterial({ color: 0x202b3a })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.05;
+  bikeScene.add(floor);
+
+  bikeGroup = new THREE.Group();
+  bikeScene.add(bikeGroup);
+
+  const red = 0xc91425;
+  const black = 0x17191d;
+  const silver = 0x9ba4ad;
+  const rubber = 0x111111;
+  const metal = 0x777f88;
+
+  function material(color, metalness = 0.25) {
+    return new THREE.MeshStandardMaterial({
+      color,
+      metalness,
+      roughness: 0.48
+    });
+  }
+
+  const redMat = material(red);
+  const blackMat = material(black);
+  const silverMat = material(silver, 0.8);
+  const metalMat = material(metal, 0.8);
+  const rubberMat = material(rubber);
+  const whiteMat = material(0xffffff);
+  const goldMat = material(0xb78b38, 0.8);
+
+  function box(x, y, z, sx, sy, sz, mat) {
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(sx, sy, sz), mat
+    );
+    mesh.position.set(x, y, z);
+    bikeGroup.add(mesh);
+    return mesh;
+  }
+
+  function sphere(x, y, z, sx, sy, sz, mat) {
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 32, 24), mat
+    );
+    mesh.position.set(x, y, z);
+    mesh.scale.set(sx, sy, sz);
+    bikeGroup.add(mesh);
+    return mesh;
+  }
+
+  function rod(a, b, radius, mat) {
+    const start = new THREE.Vector3(...a);
+    const end = new THREE.Vector3(...b);
+    const direction = new THREE.Vector3().subVectors(end, start);
+    const mesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius, radius, direction.length(), 16),
+      mat
+    );
+    mesh.position.copy(start).add(end).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(
+      new THREE.Vector3(0, 1, 0),
+      direction.normalize()
+    );
+    bikeGroup.add(mesh);
+    return mesh;
+  }
+
+  function wheel(x) {
+    const y = 0.68;
+    const tire = new THREE.Mesh(
+      new THREE.TorusGeometry(0.62, 0.13, 16, 48),
+      rubberMat
+    );
+    tire.position.set(x, y, 0);
+    bikeGroup.add(tire);
+
+    const rim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.43, 0.035, 10, 40),
+      silverMat
+    );
+    rim.position.set(x, y, 0);
+    bikeGroup.add(rim);
+
+    const hub = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.09, 0.09, 0.28, 24),
+      metalMat
+    );
+    hub.rotation.x = Math.PI / 2;
+    hub.position.set(x, y, 0);
+    bikeGroup.add(hub);
+
+    // Wheel spokes
+    for (let i = 0; i < 12; i++) {
+      const angle = i * Math.PI / 6;
+      rod(
+        [x, y, 0],
+        [x + Math.sin(angle) * 0.40, y + Math.cos(angle) * 0.40, 0],
+        0.012,
+        silverMat
+      );
+    }
+
+    // Brake disc
+    const disc = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.29, 0.29, 0.025, 40),
+      silverMat
+    );
+    disc.rotation.x = Math.PI / 2;
+    disc.position.set(x, y, 0.17);
+    bikeGroup.add(disc);
+
+    // Axle
+    sphere(x, y, 0, 0.13, 0.13, 0.16, metalMat);
+  }
+
+  // Rear and front wheels
+  wheel(-1.35);
+  wheel(1.45);
+
+  // Main chassis
+  rod([-1.35, 0.72, 0], [-0.45, 1.45, 0], 0.075, blackMat);
+  rod([-0.45, 1.45, 0], [1.0, 1.4, 0], 0.075, blackMat);
+  rod([-1.35, 0.72, 0], [0.0, 0.75, 0], 0.06, silverMat);
+  rod([0.0, 0.75, 0], [1.45, 0.68, 0], 0.055, blackMat);
+
+  // Fuel tank
+  sphere(0.05, 1.72, 0, 0.78, 0.36, 0.42, redMat);
+  sphere(0.12, 1.94, 0, 0.45, 0.10, 0.37, blackMat);
+
+  // Tank side panels
+  sphere(-0.02, 1.66, 0.34, 0.48, 0.19, 0.08, redMat);
+  sphere(-0.02, 1.66, -0.34, 0.48, 0.19, 0.08, redMat);
+
+  // Seat
+  sphere(-0.83, 1.57, 0, 0.68, 0.13, 0.34, blackMat);
+
+  // Rear body panels
+  sphere(-1.18, 1.43, 0, 0.38, 0.17, 0.35, redMat);
+
+  // Engine
+  box(-0.05, 0.95, 0, 0.68, 0.55, 0.48, metalMat);
+  box(-0.05, 1.08, 0.27, 0.45, 0.24, 0.08, blackMat);
+
+  for (let i = 0; i < 5; i++) {
+    box(-0.29 + i * 0.12, 1.19, 0.32, 0.035, 0.18, 0.025, silverMat);
+  }
+
+  // Engine covers
+  sphere(0.0, 0.82, 0.27, 0.23, 0.23, 0.09, silverMat);
+
+  // Front suspension forks
+  rod([1.45, 0.68, 0.0], [1.0, 1.88, 0.0], 0.065, goldMat);
+  rod([1.45, 0.68, 0.13], [1.0, 1.88, 0.13], 0.045, silverMat);
+
+  // Front mudguard
+  sphere(1.45, 1.25, 0, 0.52, 0.09, 0.30, redMat);
+
+  // Rear suspension
+  rod([-1.13, 0.82, 0.18], [-0.55, 1.40, 0.18], 0.055, goldMat);
+
+  // Rear mudguard
+  sphere(-1.42, 1.12, 0, 0.43, 0.09, 0.31, blackMat);
+
+  // Exhaust pipe
+  rod([-0.25, 0.80, 0.32], [-0.75, 0.58, 0.36], 0.075, silverMat);
+  rod([-0.75, 0.58, 0.36], [-1.22, 0.78, 0.36], 0.08, silverMat);
+  sphere(-0.83, 0.60, 0.36, 0.48, 0.12, 0.13, blackMat);
+
+  // Handlebar
+  rod([0.90, 1.95, -0.45], [0.90, 1.95, 0.45], 0.035, blackMat);
+  rod([0.95, 1.85, 0], [0.90, 1.98, 0], 0.045, silverMat);
+
+  // Mirrors
+  rod([0.90, 1.96, 0.35], [0.86, 2.27, 0.38], 0.018, silverMat);
+  rod([0.90, 1.96, -0.35], [0.86, 2.27, -0.38], 0.018, silverMat);
+  sphere(0.86, 2.30, 0.38, 0.15, 0.09, 0.07, blackMat);
+  sphere(0.86, 2.30, -0.38, 0.15, 0.09, 0.07, blackMat);
+
+  // Headlight
+  sphere(1.02, 1.79, 0, 0.23, 0.20, 0.25, blackMat);
+  sphere(1.22, 1.79, 0, 0.09, 0.13, 0.18, whiteMat);
+
+  // Tail light
+  sphere(-1.47, 1.54, 0, 0.10, 0.10, 0.22, redMat);
+
+  // Foot pegs
+  rod([-0.48, 0.72, 0], [-0.48, 0.68, 0.38], 0.035, silverMat);
+  rod([0.42, 0.72, 0], [0.42, 0.68, 0.38], 0.035, silverMat);
+
+  // Side stand
+  rod([-0.35, 0.65, 0], [-0.52, 0.08, 0.22], 0.035, silverMat);
+
+  // Ground shadow
+  const shadow = new THREE.Mesh(
+    new THREE.CircleGeometry(1.8, 48),
+    new THREE.MeshBasicMaterial({
+      color: 0x080b10,
+      transparent: true,
+      opacity: 0.5
+    })
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = 0.005;
+  shadow.scale.set(1.3, 0.55, 1);
+  bikeScene.add(shadow);
+
+  // Rotate with finger or mouse
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+
+  bikeRenderer.domElement.addEventListener("pointerdown", e => {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    bikeRenderer.domElement.setPointerCapture(e.pointerId);
+  });
+
+  bikeRenderer.domElement.addEventListener("pointermove", e => {
+    if (!dragging) return;
+
+    bikeGroup.rotation.y += (e.clientX - lastX) * 0.012;
+    bikeGroup.rotation.x += (e.clientY - lastY) * 0.006;
+
+    lastX = e.clientX;
+    lastY = e.clientY;
+  });
+
+  bikeRenderer.domElement.addEventListener("pointerup", () => {
+    dragging = false;
+  });
+
+  bikeRenderer.domElement.addEventListener("pointercancel", () => {
+    dragging = false;
+  });
+
+  // Zoom
+  bikeRenderer.domElement.addEventListener("wheel", e => {
+    bikeCamera.position.z += e.deltaY * 0.006;
+    bikeCamera.position.z = Math.max(3.5, Math.min(11, bikeCamera.position.z));
+  });
+
+  // Resize
+  const resizeObserver = new ResizeObserver(() => {
+    if (!area.clientWidth) return;
+    bikeCamera.aspect = area.clientWidth / area.clientHeight;
+    bikeCamera.updateProjectionMatrix();
+    bikeRenderer.setSize(area.clientWidth, area.clientHeight);
+  });
+  resizeObserver.observe(area);
+
+  function animate() {
+    if (!document.getElementById("bike3d")) {
+      resizeObserver.disconnect();
+      bikeRenderer.dispose();
+      return;
+    }
+
+    requestAnimationFrame(animate);
+    bikeRenderer.render(bikeScene, bikeCamera);
+  }
+
+  animate();
+}
+
+function resetBikeView() {
+  if (!bikeGroup || !bikeCamera) return;
+  bikeGroup.rotation.set(0, 0, 0);
+  bikeCamera.position.set(3.8, 2.6, 6.8);
+  bikeCamera.lookAt(0, 1, 0);
 }
