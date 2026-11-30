@@ -331,21 +331,22 @@ document.body.appendChild(loginPage);
 // WEBSITE VISIBILITY
 // ==========================================
 
-function showWebsite(show) {
-  const elements = document.querySelectorAll(
-    "body > header, body > nav, body > main, body > footer"
-  );
+function showWebsite() {
+  const loginPage = document.getElementById("loginPage");
+  const website = document.getElementById("home");
 
-  elements.forEach(element => {
-    if (element === loginPage) return;
-    element.style.display = show ? "" : "none";
-  });
+  if (loginPage) {
+    loginPage.style.display = "none";
+    loginPage.hidden = true;
+  }
 
-  loginPage.style.display = show ? "none" : "block";
+  if (website) {
+    website.style.display = "block";
+    website.hidden = false;
+  }
+
+  document.body.classList.add("logged-in");
 }
-
-// Start with login screen
-showWebsite(false);
 
 // ==========================================
 // MESSAGES
