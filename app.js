@@ -1,7 +1,7 @@
 
 "use strict";
 
-// BIKE WIRING 3D - MAIN APPLICATION
+// BIKE WIRING 3D
 
 const bikes = [
   "TVS Apache RTR 160 2V",
@@ -13,155 +13,221 @@ const bikes = [
 ];
 
 const parts = [
-  {name:"Battery", detail:"Stores electrical energy"},
-  {name:"Main Fuse", detail:"Protects the main circuit"},
-  {name:"ECU", detail:"Controls electronic engine functions"},
-  {name:"Ignition Coil", detail:"Produces high voltage for spark"},
-  {name:"Fuel Injector", detail:"Supplies fuel to engine"},
-  {name:"Crankshaft Sensor", detail:"Detects crankshaft position"},
-  {name:"Regulator Rectifier", detail:"Regulates charging voltage"},
-  {name:"Starter Relay", detail:"Controls starter motor current"},
-  {name:"ABS Sensor", detail:"Measures wheel rotation"},
-  {name:"Ignition Switch", detail:"Controls ignition power"},
-  {name:"Horn", detail:"Produces warning sound"},
-  {name:"Headlight", detail:"Provides front illumination"}
+  ["Battery", "Stores electrical energy"],
+  ["Main Fuse", "Protects the main circuit"],
+  ["ECU", "Controls engine functions"],
+  ["Ignition Coil", "Produces high voltage spark"],
+  ["Fuel Injector", "Supplies fuel to engine"],
+  ["Crankshaft Sensor", "Detects crankshaft position"],
+  ["Regulator Rectifier", "Controls charging voltage"],
+  ["Starter Relay", "Controls starter motor"],
+  ["ABS Sensor", "Measures wheel rotation"],
+  ["Ignition Switch", "Controls ignition power"],
+  ["Horn", "Produces warning sound"],
+  ["Headlight", "Provides front illumination"]
 ];
 
 function getContent() {
   return document.getElementById("content");
 }
 
+// BIKE LIST
 function showBikes() {
-  const area = getContent();
-
-  area.innerHTML = `
+  getContent().innerHTML = `
     <h2>🏍 Select Bike Model</h2>
-    <div class="bike-list">
-      ${bikes.map((bike, index) => `
-        <div class="panel">
-          <h3>${bike}</h3>
-          <button onclick="showDiagram(${index})">
-            Open Wiring Diagram
-          </button>
-        </div>
-      `).join("")}
-    </div>
-  `;
-}
-
-function showParts() {
-  const area = getContent();
-
-  area.innerHTML = `
-    <h2>🔧 Electrical Parts Details</h2>
-    ${parts.map(part => `
+    ${bikes.map((bike, index) => `
       <div class="panel">
-        <h3>⚡ ${part.name}</h3>
-        <p>${part.detail}</p>
+        <h3>${bike}</h3>
+        <button onclick="showDiagram(${index})">
+          ⚡ Open Wiring Diagram
+        </button>
+        <button onclick="show3DBike(${index})">
+          🏍 Open 3D Bike Model
+        </button>
       </div>
     `).join("")}
   `;
 }
 
+// WIRING DIAGRAM
 function showDiagram(index) {
-  const area = getContent();
-
-  area.innerHTML = `
-    <h2>⚡ ${bikes[index]}</h2>
-
+  getContent().innerHTML = `
+    <h2>⚡ ${bikes[index]} Wiring Diagram</h2>
     <div class="panel">
-      <h3>Illustrative Electrical Circuit</h3>
-
-      <svg viewBox="0 0 340 340"
-           width="100%"
-           style="max-width:500px">
-
-        <g fill="none" stroke="#00c8ff" stroke-width="4">
-          <path d="M100 55 V100 H240 V140"/>
-          <path d="M240 180 V220 H100 V270"/>
-          <path d="M100 270 V305 H240"/>
-        </g>
-
+      <svg viewBox="0 0 340 360" width="100%">
         <g fill="#087da8" stroke="white" stroke-width="2">
-          <rect x="50" y="15" width="100" height="40" rx="6"/>
-          <rect x="190" y="140" width="100" height="40" rx="6"/>
-          <rect x="190" y="220" width="100" height="40" rx="6"/>
-          <rect x="50" y="270" width="100" height="40" rx="6"/>
+          <rect x="100" y="20" width="140" height="45" rx="8"/>
+          <rect x="100" y="105" width="140" height="45" rx="8"/>
+          <rect x="100" y="190" width="140" height="45" rx="8"/>
+          <rect x="100" y="275" width="140" height="45" rx="8"/>
         </g>
-
-        <g fill="white" font-size="12" text-anchor="middle">
-          <text x="100" y="40">BATTERY</text>
-          <text x="240" y="165">MAIN FUSE</text>
-          <text x="240" y="245">SWITCH</text>
-          <text x="100" y="295">ECU</text>
+        <g fill="white" font-size="14" text-anchor="middle">
+          <text x="170" y="48">BATTERY</text>
+          <text x="170" y="133">MAIN FUSE</text>
+          <text x="170" y="218">IGNITION</text>
+          <text x="170" y="303">ECU</text>
         </g>
-
-        <path d="M100 55 V100 H240 V140"
-          fill="none"
-          stroke="yellow"
-          stroke-width="4"
-          stroke-dasharray="8 8">
-          <animate attributeName="stroke-dashoffset"
-            from="32" to="0" dur="1s"
-            repeatCount="indefinite"/>
-        </path>
+        <g stroke="#00d9ff" stroke-width="4" fill="none">
+          <path d="M170 65 V105 M170 150 V190 M170 235 V275"/>
+        </g>
       </svg>
-
-      <p>Yellow line: illustrative electrical flow.</p>
-      <p>Not a verified factory wiring diagram.
-      Confirm actual connections using the correct model service manual.</p>
+      <p>Illustrative electrical circuit.</p>
+      <p>Actual wiring may differ by model and variant.
+      Verify using the correct factory service manual.</p>
     </div>
-
-    <button onclick="showBikes()">Back to Bike Models</button>
+    <button onclick="showBikes()">⬅ Back to Bikes</button>
   `;
 }
 
-function searchParts() {
-  const search = document.getElementById("search");
-  const value = search.value.toLowerCase().trim();
+// 3D BIKE MODEL
+function show3DBike(index) {
+  getContent().innerHTML = `
+    <h2>🏍 ${bikes[index]} - 3D Model</h2>
+    <div class="panel">
+      <p>Drag the model to rotate. Pinch to zoom.</p>
+      <div id="bike3d"
+        style="width:100%;height:350px;background:#101827;border-radius:12px;overflow:hidden;">
+      </div>
+      <p>3D demonstration model, not an exact factory bike model.</p>
+    </div>
+    <button onclick="showBikes()">⬅ Back to Bikes</button>
+  `;
 
-  if (!value) {
-    getContent().innerHTML = `
-      <h2>Welcome to Bike Wiring 3D</h2>
-      <button onclick="showBikes()">Explore Bike Models</button>
-    `;
+  load3D();
+}
+
+function load3D() {
+  const area = document.getElementById("bike3d");
+
+  if (!window.THREE) {
+    area.innerHTML = `
+      <p style="color:white;padding:20px">
+        3D library load nahi hui. Internet connection check karo.
+      </p>`;
     return;
   }
 
-  const results = parts.filter(part =>
-    part.name.toLowerCase().includes(value)
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x101827);
+
+  const camera = new THREE.PerspectiveCamera(
+    45, area.clientWidth / area.clientHeight, 0.1, 1000
+  );
+  camera.position.set(4, 3, 6);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(area.clientWidth, area.clientHeight);
+  area.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+
+  const light = new THREE.DirectionalLight(0xffffff, 2);
+  light.position.set(5, 8, 5);
+  scene.add(light);
+
+  const bike = new THREE.Group();
+
+  function wheel(x) {
+    const geometry = new THREE.TorusGeometry(0.65, 0.09, 12, 40);
+    const material = new THREE.MeshStandardMaterial({
+      color: 0x222222
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(x, 0.75, 0);
+    bike.add(mesh);
+  }
+
+  wheel(-1.5);
+  wheel(1.5);
+
+  function part(x, y, z, sx, sy, sz, color) {
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(sx, sy, sz),
+      new THREE.MeshStandardMaterial({ color })
+    );
+    mesh.position.set(x, y, z);
+    bike.add(mesh);
+  }
+
+  part(0, 1.2, 0, 2.4, 0.15, 0.15, 0xff3333);
+  part(0, 1.6, 0, 0.9, 0.5, 0.5, 0x087da8);
+  part(-0.5, 0.9, 0, 0.8, 0.4, 0.5, 0x777777);
+  part(1.5, 1.5, 0, 0.12, 1.5, 0.12, 0xcccccc);
+  part(-1.5, 1.5, 0, 0.12, 1.5, 0.12, 0xcccccc);
+
+  scene.add(bike);
+
+  let dragging = false;
+  let previousX = 0;
+  let previousY = 0;
+
+  renderer.domElement.addEventListener("pointerdown", e => {
+    dragging = true;
+    previousX = e.clientX;
+    previousY = e.clientY;
+  });
+
+  renderer.domElement.addEventListener("pointerup", () => {
+    dragging = false;
+  });
+
+  renderer.domElement.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    bike.rotation.y += (e.clientX - previousX) * 0.01;
+    bike.rotation.x += (e.clientY - previousY) * 0.01;
+    previousX = e.clientX;
+    previousY = e.clientY;
+  });
+
+  renderer.domElement.addEventListener("wheel", e => {
+    camera.position.z += e.deltaY * 0.005;
+    camera.position.z = Math.max(3, Math.min(12, camera.position.z));
+  });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    renderer.render(scene, camera);
+  }
+
+  animate();
+}
+
+// PARTS DETAILS
+function showParts() {
+  getContent().innerHTML = `
+    <h2>🔧 Electrical Parts</h2>
+    ${parts.map(p => `
+      <div class="panel">
+        <h3>⚡ ${p[0]}</h3>
+        <p>${p[1]}</p>
+      </div>
+    `).join("")}
+  `;
+}
+
+// SEARCH
+function searchParts() {
+  const value = document.getElementById("search").value.toLowerCase();
+
+  const results = parts.filter(p =>
+    p[0].toLowerCase().includes(value)
   );
 
   getContent().innerHTML = `
     <h2>🔍 Search Results</h2>
-    ${results.length ? results.map(part => `
+    ${results.map(p => `
       <div class="panel">
-        <h3>${part.name}</h3>
-        <p>${part.detail}</p>
+        <h3>${p[0]}</h3>
+        <p>${p[1]}</p>
       </div>
-    `).join("") : "<p>No components found.</p>"}
+    `).join("") || "<p>No components found.</p>"}
   `;
 }
 
+// ADMIN
 function showAdmin() {
   getContent().innerHTML = `
     <h2>⚙️ Admin Panel</h2>
-    <p>Admin features are under development.</p>
-    <p>Secure login and data management will be added later.</p>
+    <p>Admin features coming soon.</p>
   `;
 }
-
-// Confirm that JavaScript has loaded
-document.addEventListener("DOMContentLoaded", function() {
-  console.log("Bike Wiring 3D loaded successfully");
-
-  const area = getContent();
-
-  if (area) {
-    area.innerHTML = `
-      <h2>Welcome to Bike Wiring 3D</h2>
-      <p>Your application is ready.</p>
-      <button onclick="showBikes()">Explore Bike Models</button>
-    `;
-  }
-});
