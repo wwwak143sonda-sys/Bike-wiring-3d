@@ -1,7 +1,7 @@
 
 "use strict";
 
-// BIKE WIRING 3D - APACHE RTR 160 4V
+// BIKE WIRING 3D - PREMIUM GARAGE V2
 
 const bikes = [
   "TVS Apache RTR 160 2V",
@@ -13,125 +13,21 @@ const bikes = [
 ];
 
 const parts = [
-  ["Battery", "Stores electrical energy"],
-  ["Main Fuse", "Protects the main circuit"],
-  ["ECU", "Controls engine functions"],
-  ["Ignition Coil", "Produces high voltage spark"],
-  ["Fuel Injector", "Supplies fuel to engine"],
-  ["Crankshaft Sensor", "Detects crankshaft position"],
-  ["Regulator Rectifier", "Controls charging voltage"],
-  ["Starter Relay", "Controls starter motor"],
-  ["ABS Sensor", "Measures wheel rotation"],
-  ["Ignition Switch", "Controls ignition power"],
-  ["Horn", "Produces warning sound"],
-  ["Headlight", "Provides front illumination"]
+  ["Battery", "Stores electrical energy", "🔋"],
+  ["Main Fuse", "Protects the main electrical circuit", "⚡"],
+  ["ECU", "Controls engine management functions", "🧠"],
+  ["Ignition Coil", "Produces high voltage for spark", "🔥"],
+  ["Fuel Injector", "Supplies fuel to the engine", "⛽"],
+  ["Crankshaft Sensor", "Detects crankshaft position", "🎯"],
+  ["Regulator Rectifier", "Regulates charging voltage", "🔌"],
+  ["Starter Relay", "Controls starter motor power", "⚙️"],
+  ["ABS Sensor", "Measures wheel rotation", "🛞"],
+  ["Ignition Switch", "Controls ignition power", "🔑"],
+  ["Horn", "Produces warning sound", "📢"],
+  ["Headlight", "Provides front illumination", "💡"]
 ];
 
-function getContent() {
-  return document.getElementById("content");
-}
-
-function showBikes() {
-  getContent().innerHTML = `
-    <h2>🏍 Select Bike Model</h2>
-    ${bikes.map((bike, i) => `
-      <div class="panel">
-        <h3>${bike}</h3>
-        <button onclick="showDiagram(${i})">⚡ Wiring Diagram</button>
-        <button onclick="show3DBike(${i})">🏍 Open 3D Model</button>
-      </div>
-    `).join("")}
-  `;
-}
-
-function showParts() {
-  getContent().innerHTML = `
-    <h2>🔧 Electrical Parts</h2>
-    ${parts.map(p => `
-      <div class="panel">
-        <h3>⚡ ${p[0]}</h3>
-        <p>${p[1]}</p>
-      </div>
-    `).join("")}
-  `;
-}
-
-function searchParts() {
-  const value = document.getElementById("search").value.toLowerCase();
-  const results = parts.filter(p => p[0].toLowerCase().includes(value));
-
-  getContent().innerHTML = `
-    <h2>🔍 Search Results</h2>
-    ${results.map(p => `
-      <div class="panel">
-        <h3>${p[0]}</h3>
-        <p>${p[1]}</p>
-      </div>
-    `).join("") || "<p>No components found.</p>"}
-  `;
-}
-
-function showAdmin() {
-  getContent().innerHTML = `
-    <h2>⚙️ Admin Panel</h2>
-    <p>Admin features coming soon.</p>
-  `;
-}
-
-function showDiagram(index) {
-  getContent().innerHTML = `
-    <h2>⚡ ${bikes[index]} Wiring</h2>
-    <div class="panel">
-      <p>Illustrative electrical circuit</p>
-      <svg viewBox="0 0 320 350" width="100%">
-        <g fill="#087da8" stroke="white" stroke-width="2">
-          <rect x="90" y="15" width="140" height="45" rx="7"/>
-          <rect x="90" y="105" width="140" height="45" rx="7"/>
-          <rect x="90" y="195" width="140" height="45" rx="7"/>
-          <rect x="90" y="285" width="140" height="45" rx="7"/>
-        </g>
-        <g fill="white" font-size="13" text-anchor="middle">
-          <text x="160" y="43">BATTERY</text>
-          <text x="160" y="133">MAIN FUSE</text>
-          <text x="160" y="223">IGNITION</text>
-          <text x="160" y="313">ECU</text>
-        </g>
-        <g stroke="#00d9ff" stroke-width="4" fill="none">
-          <path d="M160 60 V105 M160 150 V195 M160 240 V285"/>
-        </g>
-      </svg>
-      <p>Illustrative diagram only. Verify actual connections with the correct factory service manual.</p>
-    </div>
-    <button onclick="showBikes()">⬅ Back</button>
-  `;
-}
-
-// 3D MODEL SCREEN
-
-function show3DBike(index) {
-  getContent().innerHTML = `
-    <h2>🏍 ${bikes[index]} - 3D MODEL</h2>
-    <div class="panel">
-      <p>Drag to rotate. Pinch to zoom.</p>
-
-      <div id="bike3d"
-        style="width:100%;height:520px;background:#101827;border-radius:12px;overflow:hidden;touch-action:none;">
-      </div>
-
-      <button onclick="resetBikeView()">Reset View</button>
-      <button id="wiringButton" onclick="toggleWiring()">⚡ Show Wiring Animation</button>
-
-      <p style="color:#00d9ff">
-        Red: Battery supply | Yellow: Ignition | Blue: Sensor | Green: Signal
-      </p>
-
-      <p>Conceptual RTR 160 4V-inspired model, not factory CAD data.</p>
-    </div>
-    <button onclick="showBikes()">⬅ Back to Bikes</button>
-  `;
-
-  createApache3D();
-}
+let currentBikeIndex = 2;
 
 // 3D VARIABLES
 
@@ -140,99 +36,553 @@ let bikeScene = null;
 let bikeRenderer = null;
 let bikeGroup = null;
 let bikeResizeObserver = null;
-
 let bikeWiringGroup = null;
 let bikeWiringDots = [];
 let wiringVisible = false;
 
-// CREATE 3D BIKE
+// BASIC HELPERS
+
+function getContent() {
+  return document.getElementById("content");
+}
+
+function setActiveNav(index) {
+  document.querySelectorAll(".nav-btn").forEach((button, i) => {
+    button.classList.toggle("active", i === index);
+  });
+}
+
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+function closeMenu() {
+  document.getElementById("sidebar").classList.remove("open");
+}
+
+function cleanup3D() {
+  if (bikeResizeObserver) {
+    bikeResizeObserver.disconnect();
+    bikeResizeObserver = null;
+  }
+
+  if (bikeRenderer) {
+    bikeRenderer.setAnimationLoop(null);
+    bikeRenderer.dispose();
+
+    if (bikeRenderer.domElement.parentNode) {
+      bikeRenderer.domElement.parentNode.removeChild(
+        bikeRenderer.domElement
+      );
+    }
+  }
+
+  bikeCamera = null;
+  bikeScene = null;
+  bikeRenderer = null;
+  bikeGroup = null;
+  bikeWiringGroup = null;
+  bikeWiringDots = [];
+  wiringVisible = false;
+}
+
+// DASHBOARD
+
+function showDashboard() {
+  cleanup3D();
+  closeMenu();
+  setActiveNav(0);
+
+  getContent().innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="part-icon">🏍️</div>
+        <h2>06</h2>
+        <p>Bike Models</p>
+      </div>
+      <div class="stat-card">
+        <div class="part-icon">⚡</div>
+        <h2>12</h2>
+        <p>Electrical Components</p>
+      </div>
+      <div class="stat-card">
+        <div class="part-icon">◈</div>
+        <h2>3D</h2>
+        <p>Interactive Explorer</p>
+      </div>
+    </div>
+
+    <div class="section-heading">
+      <h2>FEATURED MACHINE</h2>
+      <span>DEFAULT MODEL</span>
+    </div>
+
+    <section class="hero-bike">
+      <div class="hero-head">
+        <div>
+          <small>TVS APACHE SERIES</small>
+          <h2>Apache RTR 200 4V</h2>
+        </div>
+        <small>● 3D PREVIEW</small>
+      </div>
+
+      <div id="bike3d"></div>
+
+      <div class="controls">
+        <button class="action-btn"
+          onclick="show3DBike(2)">OPEN 3D EXPLORER</button>
+        <button class="action-btn secondary"
+          onclick="showDiagram(2)">⚡ WIRING DIAGRAM</button>
+        <button class="action-btn secondary"
+          onclick="showBikes()">SELECT BIKE</button>
+      </div>
+
+      <div class="legend">
+        <span>Drag to rotate</span>
+        <span>Scroll or pinch to zoom</span>
+      </div>
+    </section>
+
+    <div class="section-heading">
+      <h2>QUICK ACCESS</h2>
+      <span>WORKSHOP TOOLS</span>
+    </div>
+
+    <div class="bike-grid">
+      <div class="bike-card">
+        <div class="bike-icon">🏍️</div>
+        <h3>Bike Models</h3>
+        <p>Explore available motorcycles.</p>
+        <button class="action-btn" onclick="showBikes()">EXPLORE</button>
+      </div>
+
+      <div class="bike-card">
+        <div class="bike-icon">⚡</div>
+        <h3>Wiring System</h3>
+        <p>Study electrical circuit layouts.</p>
+        <button class="action-btn" onclick="showDiagram(2)">OPEN</button>
+      </div>
+
+      <div class="bike-card">
+        <div class="bike-icon">⚙️</div>
+        <h3>Parts Library</h3>
+        <p>Learn motorcycle components.</p>
+        <button class="action-btn" onclick="showParts()">EXPLORE</button>
+      </div>
+    </div>
+  `;
+
+  createApache3D();
+}
+
+// BIKE MODELS
+
+function showBikes() {
+  cleanup3D();
+  closeMenu();
+  setActiveNav(1);
+
+  getContent().innerHTML = `
+    <div class="panel">
+      <h2>🏍 MOTORCYCLE GARAGE</h2>
+      <p>Select a motorcycle to explore its 3D model and wiring section.</p>
+    </div>
+
+    <div class="section-heading">
+      <h2>AVAILABLE MODELS</h2>
+      <span>${bikes.length} MODELS</span>
+    </div>
+
+    <div class="bike-grid">
+      ${bikes.map((bike, i) => `
+        <div class="bike-card">
+          <div class="bike-icon">🏍️</div>
+          <h3>${bike}</h3>
+          <p>Motorcycle electrical learning</p>
+          <button class="action-btn"
+            onclick="show3DBike(${i})">3D MODEL</button>
+          <button class="action-btn secondary"
+            onclick="showDiagram(${i})">⚡ WIRING</button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+// PARTS LIBRARY
+
+function showParts() {
+  cleanup3D();
+  closeMenu();
+  setActiveNav(2);
+
+  getContent().innerHTML = `
+    <div class="panel">
+      <h2>⚙ ELECTRICAL PARTS LIBRARY</h2>
+      <p>Learn the purpose of important motorcycle electrical components.</p>
+    </div>
+
+    <div class="section-heading">
+      <h2>COMPONENT DATABASE</h2>
+      <span>${parts.length} COMPONENTS</span>
+    </div>
+
+    <div class="parts-grid">
+      ${parts.map(p => `
+        <div class="part-card">
+          <div class="part-icon">${p[2]}</div>
+          <h3>${p[0]}</h3>
+          <p>${p[1]}</p>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+// SEARCH
+
+function searchParts() {
+  const input = document.getElementById("search");
+  const value = input.value.trim().toLowerCase();
+
+  if (!value) {
+    showDashboard();
+    return;
+  }
+
+  cleanup3D();
+  setActiveNav(-1);
+
+  const results = parts.filter(p =>
+    p[0].toLowerCase().includes(value) ||
+    p[1].toLowerCase().includes(value)
+  );
+
+  getContent().innerHTML = `
+    <div class="panel">
+      <h2>⌕ SEARCH RESULTS</h2>
+      <p>Searching electrical components for: ${escapeHTML(value)}</p>
+    </div>
+
+    ${results.length ? `
+      <div class="parts-grid">
+        ${results.map(p => `
+          <div class="part-card">
+            <div class="part-icon">${p[2]}</div>
+            <h3>${p[0]}</h3>
+            <p>${p[1]}</p>
+          </div>
+        `).join("")}
+      </div>
+    ` : `
+      <div class="panel empty-state">
+        <h2>NO COMPONENT FOUND</h2>
+        <p>Try Battery, ECU, Fuse, Sensor or Headlight.</p>
+      </div>
+    `}
+  `;
+}
+
+function escapeHTML(value) {
+  return value.replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+// ADMIN PANEL
+
+function showAdmin() {
+  cleanup3D();
+  closeMenu();
+  setActiveNav(3);
+
+  getContent().innerHTML = `
+    <div class="panel">
+      <h2>⚙ ADMIN CONTROL CENTER</h2>
+      <p>Workshop administration dashboard.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h2>${bikes.length}</h2>
+        <p>Bike Models</p>
+      </div>
+      <div class="stat-card">
+        <h2>${parts.length}</h2>
+        <p>Components</p>
+      </div>
+      <div class="stat-card">
+        <h2>ONLINE</h2>
+        <p>Application Status</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>ADMIN FEATURES</h2>
+      <p>Future development area for adding bike models,
+      component information and wiring diagrams.</p>
+      <p>Currently this is a display-only admin screen.
+      No login or database editing is enabled.</p>
+      <button class="action-btn" onclick="showDashboard()">
+        BACK TO DASHBOARD
+      </button>
+    </div>
+  `;
+}
+
+// WIRING DIAGRAM
+
+function showDiagram(index) {
+  cleanup3D();
+  closeMenu();
+
+  currentBikeIndex = index;
+  setActiveNav(1);
+
+  getContent().innerHTML = `
+    <div class="panel">
+      <h2>⚡ ELECTRICAL WIRING</h2>
+      <p>${bikes[index]}</p>
+      <div class="diagram-box">
+        <svg viewBox="0 0 340 430" width="100%">
+          <g fill="#153957" stroke="#00cfff" stroke-width="2">
+            <rect x="90" y="15" width="160" height="48" rx="8"/>
+            <rect x="90" y="115" width="160" height="48" rx="8"/>
+            <rect x="90" y="215" width="160" height="48" rx="8"/>
+            <rect x="90" y="315" width="160" height="48" rx="8"/>
+          </g>
+
+          <g fill="white" font-size="14" text-anchor="middle"
+             font-family="Arial">
+            <text x="170" y="44">BATTERY</text>
+            <text x="170" y="144">MAIN FUSE</text>
+            <text x="170" y="244">IGNITION</text>
+            <text x="170" y="344">ECU</text>
+          </g>
+
+          <g stroke="#ff4545" stroke-width="4" fill="none">
+            <path d="M170 63 V115"/>
+          </g>
+          <g stroke="#ffd43b" stroke-width="4" fill="none">
+            <path d="M170 163 V215"/>
+          </g>
+          <g stroke="#00d9ff" stroke-width="4" fill="none">
+            <path d="M170 263 V315"/>
+          </g>
+          <g fill="#8ca5bb" font-size="11" text-anchor="middle">
+            <text x="195" y="90">POWER</text>
+            <text x="195" y="190">FUSED SUPPLY</text>
+            <text x="195" y="290">CONTROL</text>
+          </g>
+        </svg>
+      </div>
+      <p style="color:#ffcc66">
+        Important: This is an illustrative learning diagram,
+        not the factory wiring diagram.
+      </p>
+      <p>Always verify pin numbers, wire colours and
+      connections using the correct model-year service manual.</p>
+      <button class="action-btn secondary"
+        onclick="showBikes()">← BACK TO BIKES</button>
+    </div>
+  `;
+}
+
+// 3D MODEL SCREEN
+
+function show3DBike(index) {
+  cleanup3D();
+  closeMenu();
+  currentBikeIndex = index;
+  setActiveNav(1);
+
+  getContent().innerHTML = `
+    <div class="section-heading">
+      <h2>3D MODEL EXPLORER</h2>
+      <span>INTERACTIVE VIEW</span>
+    </div>
+
+    <section class="hero-bike">
+      <div class="hero-head">
+        <div>
+          <small>SELECTED MOTORCYCLE</small>
+          <h2>${bikes[index]}</h2>
+        </div>
+        <small>● 3D ACTIVE</small>
+      </div>
+
+      <div id="bike3d"></div>
+
+      <div class="controls">
+        <button class="action-btn secondary"
+          onclick="resetBikeView()">↻ RESET VIEW</button>
+
+        <button class="action-btn"
+          id="wiringButton"
+          onclick="toggleWiring()">⚡ SHOW WIRING</button>
+
+        <button class="action-btn secondary"
+          onclick="zoomBike(1)">＋ ZOOM IN</button>
+
+        <button class="action-btn secondary"
+          onclick="zoomBike(-1)">－ ZOOM OUT</button>
+      </div>
+
+      <div class="legend">
+        <span><i style="background:#ff3333"></i>Battery supply</span>
+        <span><i style="background:#ffcc00"></i>Ignition</span>
+        <span><i style="background:#00ccff"></i>Sensor</span>
+        <span><i style="background:#00ff66"></i>Signal</span>
+      </div>
+    </section>
+
+    <div class="panel">
+      <h3>3D CONTROLS</h3>
+      <p>Touch and drag to rotate. Pinch to zoom on supported touch screens.
+      Mouse wheel also controls zoom.</p>
+      <p>Conceptual RTR-inspired 3D model. It is not factory CAD data.</p>
+    </div>
+
+    <button class="action-btn secondary"
+      onclick="showBikes()">← BACK TO MODELS</button>
+  `;
+
+  createApache3D();
+}
+
+// 3D MODEL CREATION
 
 function createApache3D() {
   const area = document.getElementById("bike3d");
 
+  if (!area) return;
+
   if (!window.THREE) {
-    area.innerHTML =
-      "<p style='color:white;padding:20px'>3D library load nahi hui. Internet check karo.</p>";
+    area.innerHTML = `
+      <div class="empty-state">
+        <h3>3D LIBRARY NOT LOADED</h3>
+        <p>Check your internet connection and reload the website.</p>
+      </div>
+    `;
     return;
   }
 
   const THREE = window.THREE;
 
   bikeScene = new THREE.Scene();
-  bikeScene.background = new THREE.Color(0x101827);
+  bikeScene.background = new THREE.Color(0x0b1727);
 
   bikeCamera = new THREE.PerspectiveCamera(
     38,
-    area.clientWidth / area.clientHeight,
+    area.clientWidth / Math.max(area.clientHeight, 1),
     0.1,
     100
   );
 
-  bikeCamera.position.set(2.8, 2.0, 4.5);
-  bikeCamera.lookAt(0, 1.15, 0);
+  bikeCamera.position.set(3.5, 2.6, 5.5);
+  bikeCamera.lookAt(0, 1.1, 0);
 
-  bikeRenderer = new THREE.WebGLRenderer({ antialias: true });
-  bikeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  try {
+    bikeRenderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: false,
+      powerPreference: "high-performance"
+    });
+  } catch (error) {
+    area.innerHTML = "<p class='empty-state'>WebGL is not available on this device.</p>";
+    return;
+  }
+
+  bikeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
   bikeRenderer.setSize(area.clientWidth, area.clientHeight);
-
   area.appendChild(bikeRenderer.domElement);
 
+  // LIGHTING
+
   bikeScene.add(
-    new THREE.HemisphereLight(0xffffff, 0x303040, 2)
+    new THREE.HemisphereLight(0xffffff, 0x182b42, 2.1)
   );
 
-  const light = new THREE.DirectionalLight(0xffffff, 2.5);
-  light.position.set(4, 8, 6);
-  bikeScene.add(light);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
+  keyLight.position.set(4, 7, 5);
+  bikeScene.add(keyLight);
+
+  const blueLight = new THREE.PointLight(0x008cff, 2.5, 12);
+  blueLight.position.set(-3, 2, 2);
+  bikeScene.add(blueLight);
+
+  const cyanLight = new THREE.PointLight(0x00d9ff, 1.8, 12);
+  cyanLight.position.set(2, 3, -3);
+  bikeScene.add(cyanLight);
+
+  // GARAGE FLOOR
 
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(200, 200),
-    new THREE.MeshStandardMaterial({ color: 0x202b3a })
+    new THREE.MeshStandardMaterial({
+      color: 0x101e30,
+      roughness: 0.8
+    })
   );
 
   floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -0.05;
+  floor.position.y = -0.03;
   bikeScene.add(floor);
+
+  const grid = new THREE.GridHelper(30, 45, 0x087ca9, 0x1c3852);
+  grid.position.y = 0;
+  bikeScene.add(grid);
 
   bikeGroup = new THREE.Group();
   bikeScene.add(bikeGroup);
 
+  // MATERIALS
+
   const redMat = new THREE.MeshStandardMaterial({
-    color: 0xc91425,
-    roughness: 0.4
+    color: 0xc91629,
+    roughness: 0.32,
+    metalness: 0.2
   });
 
   const blackMat = new THREE.MeshStandardMaterial({
-    color: 0x17191d
+    color: 0x15191f,
+    roughness: 0.55
   });
 
   const silverMat = new THREE.MeshStandardMaterial({
-    color: 0x9ba4ad,
-    metalness: 0.8
+    color: 0xa9b6c2,
+    metalness: 0.8,
+    roughness: 0.25
   });
 
   const metalMat = new THREE.MeshStandardMaterial({
-    color: 0x777f88,
+    color: 0x6c7885,
     metalness: 0.8
   });
 
   const rubberMat = new THREE.MeshStandardMaterial({
-    color: 0x111111
-  });
-
-  const whiteMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff
+    color: 0x080a0d,
+    roughness: 0.95
   });
 
   const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xb78b38,
+    color: 0xb58a38,
     metalness: 0.8
   });
 
-  function box(x, y, z, sx, sy, sz, mat) {
+  const whiteMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: 0x334455
+  });
+
+  function box(x, y, z, sx, sy, sz, material) {
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(sx, sy, sz),
-      mat
+      material
     );
 
     mesh.position.set(x, y, z);
@@ -240,10 +590,10 @@ function createApache3D() {
     return mesh;
   }
 
-  function sphere(x, y, z, sx, sy, sz, mat) {
+  function sphere(x, y, z, sx, sy, sz, material) {
     const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(1, 32, 24),
-      mat
+      new THREE.SphereGeometry(1, 24, 18),
+      material
     );
 
     mesh.position.set(x, y, z);
@@ -252,56 +602,51 @@ function createApache3D() {
     return mesh;
   }
 
-  function rod(a, b, radius, mat) {
+  function rod(a, b, radius, material) {
     const start = new THREE.Vector3(...a);
     const end = new THREE.Vector3(...b);
-
     const direction = new THREE.Vector3().subVectors(end, start);
 
     const mesh = new THREE.Mesh(
       new THREE.CylinderGeometry(
-        radius,
-        radius,
-        direction.length(),
-        16
+        radius, radius, direction.length(), 12
       ),
-      mat
+      material
     );
 
     mesh.position.copy(start).add(end).multiplyScalar(0.5);
-
     mesh.quaternion.setFromUnitVectors(
       new THREE.Vector3(0, 1, 0),
-      direction.normalize()
+      direction.clone().normalize()
     );
 
     bikeGroup.add(mesh);
+    return mesh;
   }
+
+  // WHEELS
 
   function wheel(x) {
     const y = 0.68;
 
     const tire = new THREE.Mesh(
-      new THREE.TorusGeometry(0.62, 0.13, 16, 48),
+      new THREE.TorusGeometry(0.62, 0.13, 12, 40),
       rubberMat
     );
-
     tire.position.set(x, y, 0);
     bikeGroup.add(tire);
 
     const rim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.43, 0.035, 10, 40),
+      new THREE.TorusGeometry(0.43, 0.035, 8, 36),
       silverMat
     );
-
     rim.position.set(x, y, 0);
     bikeGroup.add(rim);
 
     const hub = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.09, 0.09, 0.28, 24),
+      new THREE.CylinderGeometry(0.09, 0.09, 0.28, 20),
       metalMat
     );
-
     hub.rotation.x = Math.PI / 2;
     hub.position.set(x, y, 0);
     bikeGroup.add(hub);
@@ -322,16 +667,13 @@ function createApache3D() {
     }
 
     const disc = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.29, 0.29, 0.025, 40),
+      new THREE.CylinderGeometry(0.29, 0.29, 0.025, 32),
       silverMat
     );
-
     disc.rotation.x = Math.PI / 2;
     disc.position.set(x, y, 0.17);
     bikeGroup.add(disc);
   }
-
-  // WHEELS
 
   wheel(-1.35);
   wheel(1.45);
@@ -342,15 +684,16 @@ function createApache3D() {
   rod([-0.45, 1.45, 0], [1.0, 1.4, 0], 0.075, blackMat);
   rod([-1.35, 0.72, 0], [0, 0.75, 0], 0.06, silverMat);
   rod([0, 0.75, 0], [1.45, 0.68, 0], 0.055, blackMat);
+  rod([-0.45, 1.45, 0], [-0.05, 0.95, 0], 0.055, silverMat);
 
-  // FUEL TANK
+  // TANK
 
   sphere(0.05, 1.72, 0, 0.78, 0.36, 0.42, redMat);
   sphere(0.12, 1.94, 0, 0.45, 0.10, 0.37, blackMat);
   sphere(-0.02, 1.66, 0.34, 0.48, 0.19, 0.08, redMat);
   sphere(-0.02, 1.66, -0.34, 0.48, 0.19, 0.08, redMat);
 
-  // SEAT AND BODY
+  // SEAT
 
   sphere(-0.83, 1.57, 0, 0.68, 0.13, 0.34, blackMat);
   sphere(-1.18, 1.43, 0, 0.38, 0.17, 0.35, redMat);
@@ -361,20 +704,13 @@ function createApache3D() {
   box(-0.05, 1.08, 0.27, 0.45, 0.24, 0.08, blackMat);
 
   for (let i = 0; i < 5; i++) {
-    box(
-      -0.29 + i * 0.12,
-      1.19,
-      0.32,
-      0.035,
-      0.18,
-      0.025,
-      silverMat
-    );
+    box(-0.29 + i * 0.12, 1.19, 0.32,
+      0.035, 0.18, 0.025, silverMat);
   }
 
   sphere(0, 0.82, 0.27, 0.23, 0.23, 0.09, silverMat);
 
-  // FRONT SUSPENSION
+  // FRONT FORK
 
   rod([1.45, 0.68, 0], [1.0, 1.88, 0], 0.065, goldMat);
   rod([1.45, 0.68, 0.13], [1.0, 1.88, 0.13], 0.045, silverMat);
@@ -404,7 +740,7 @@ function createApache3D() {
   sphere(0.86, 2.30, 0.38, 0.15, 0.09, 0.07, blackMat);
   sphere(0.86, 2.30, -0.38, 0.15, 0.09, 0.07, blackMat);
 
-  // HEADLIGHT AND TAILLIGHT
+  // LIGHTS
 
   sphere(1.02, 1.79, 0, 0.23, 0.20, 0.25, blackMat);
   sphere(1.22, 1.79, 0, 0.09, 0.13, 0.18, whiteMat);
@@ -419,234 +755,59 @@ function createApache3D() {
 
   rod([-0.35, 0.65, 0], [-0.52, 0.08, 0.22], 0.035, silverMat);
 
-  // SHADOW
+  // FLOOR SHADOW
 
   const shadow = new THREE.Mesh(
-    new THREE.CircleGeometry(1.8, 48),
+    new THREE.CircleGeometry(1.8, 40),
     new THREE.MeshBasicMaterial({
-      color: 0x080b10,
+      color: 0x03080e,
       transparent: true,
       opacity: 0.5
     })
   );
 
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.005;
+  shadow.position.y = 0.008;
   shadow.scale.set(1.3, 0.55, 1);
   bikeScene.add(shadow);
 
-  // CREATE WIRING ON BIKE
+  // WIRING
 
   createWiringAnimation();
 
-  // ROTATE BIKE
+  // DRAG TO ROTATE
 
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
 
-  bikeRenderer.domElement.addEventListener("pointerdown", e => {
+  const canvas = bikeRenderer.domElement;
+
+  canvas.addEventListener("pointerdown", e => {
     dragging = true;
     lastX = e.clientX;
     lastY = e.clientY;
-    bikeRenderer.domElement.setPointerCapture(e.pointerId);
+    canvas.setPointerCapture(e.pointerId);
   });
 
-  bikeRenderer.domElement.addEventListener("pointermove", e => {
-    if (!dragging) return;
+  canvas.addEventListener("pointermove", e => {
+    if (!dragging || !bikeGroup) return;
 
-    bikeGroup.rotation.y += (e.clientX - lastX) * 0.012;
-    bikeGroup.rotation.x += (e.clientY - lastY) * 0.006;
+    bikeGroup.rotation.y += (e.clientX - lastX) * 0.009;
+    bikeGroup.rotation.x += (e.clientY - lastY) * 0.005;
+
+    bikeGroup.rotation.x = Math.max(
+      -0.6,
+      Math.min(0.6, bikeGroup.rotation.x)
+    );
 
     lastX = e.clientX;
     lastY = e.clientY;
   });
 
-  bikeRenderer.domElement.addEventListener("pointerup", () => {
+  canvas.addEventListener("pointerup", () => {
     dragging = false;
   });
 
-  bikeRenderer.domElement.addEventListener("pointercancel", () => {
-    dragging = false;
-  });
-
-  // ZOOM
-
-  bikeRenderer.domElement.addEventListener("wheel", e => {
-    bikeCamera.position.z += e.deltaY * 0.006;
-
-    bikeCamera.position.z = Math.max(
-      2.8,
-      Math.min(9, bikeCamera.position.z)
-    );
-  });
-
-  // RESIZE
-
-  bikeResizeObserver = new ResizeObserver(() => {
-    if (!area.clientWidth) return;
-
-    bikeCamera.aspect = area.clientWidth / area.clientHeight;
-    bikeCamera.updateProjectionMatrix();
-
-    bikeRenderer.setSize(
-      area.clientWidth,
-      area.clientHeight
-    );
-  });
-
-  bikeResizeObserver.observe(area);
-
-  // ANIMATION LOOP
-
-  function animate() {
-    if (!document.getElementById("bike3d")) {
-      if (bikeResizeObserver) {
-        bikeResizeObserver.disconnect();
-        bikeResizeObserver = null;
-      }
-
-      bikeRenderer.dispose();
-      bikeRenderer = null;
-      return;
-    }
-
-    requestAnimationFrame(animate);
-
-    updateWiringAnimation();
-
-    bikeRenderer.render(bikeScene, bikeCamera);
-  }
-
-  animate();
-}
-
-// 3D WIRING ANIMATION
-
-function createWiringAnimation() {
-  const THREE = window.THREE;
-
-  bikeWiringGroup = new THREE.Group();
-  bikeGroup.add(bikeWiringGroup);
-
-  bikeWiringDots = [];
-  wiringVisible = false;
-
-  const paths = [
-    {
-      name: "Battery to Main Fuse",
-      color: 0xff3333,
-      points: [
-        [-0.65, 1.15, 0.30],
-        [-0.45, 1.30, 0.30],
-        [-0.20, 1.30, 0.30]
-      ]
-    },
-    {
-      name: "Main Fuse to Ignition",
-      color: 0xffcc00,
-      points: [
-        [-0.20, 1.30, 0.30],
-        [0.10, 1.25, 0.30],
-        [0.25, 1.05, 0.30]
-      ]
-    },
-    {
-      name: "ECU to Sensor",
-      color: 0x00ccff,
-      points: [
-        [0.25, 1.05, 0.30],
-        [0.65, 1.35, 0.30],
-        [0.95, 1.60, 0.20]
-      ]
-    },
-    {
-      name: "ECU to Engine",
-      color: 0x00ff66,
-      points: [
-        [0.25, 1.05, 0.30],
-        [0.55, 0.90, 0.30],
-        [0.95, 0.85, 0.20]
-      ]
-    }
-  ];
-
-  paths.forEach(path => {
-    const points = path.points.map(
-      p => new THREE.Vector3(p[0], p[1], p[2])
-    );
-
-    const curve = new THREE.CatmullRomCurve3(points);
-
-    const wire = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 40, 0.025, 8, false),
-      new THREE.MeshBasicMaterial({
-        color: path.color
-      })
-    );
-
-    bikeWiringGroup.add(wire);
-
-    const dot = new THREE.Mesh(
-      new THREE.SphereGeometry(0.065, 16, 16),
-      new THREE.MeshBasicMaterial({
-        color: path.color
-      })
-    );
-
-    bikeWiringGroup.add(dot);
-
-    bikeWiringDots.push({
-      dot: dot,
-      curve: curve,
-      progress: Math.random()
-    });
-  });
-
-  bikeWiringGroup.visible = false;
-}
-
-// SHOW / HIDE WIRING
-
-function toggleWiring() {
-  if (!bikeWiringGroup) return;
-
-  wiringVisible = !wiringVisible;
-  bikeWiringGroup.visible = wiringVisible;
-
-  const button = document.getElementById("wiringButton");
-
-  if (button) {
-    button.textContent = wiringVisible
-      ? "⚡ Hide Wiring Animation"
-      : "⚡ Show Wiring Animation";
-  }
-}
-
-// MOVING CURRENT DOTS
-
-function updateWiringAnimation() {
-  if (!wiringVisible || !bikeWiringDots.length) return;
-
-  bikeWiringDots.forEach(item => {
-    item.progress += 0.008;
-
-    if (item.progress > 1) {
-      item.progress = 0;
-    }
-
-    const position = item.curve.getPoint(item.progress);
-    item.dot.position.copy(position);
-  });
-}
-
-// RESET VIEW
-
-function resetBikeView() {
-  if (!bikeGroup || !bikeCamera) return;
-
-  bikeGroup.rotation.set(0, 0, 0);
-
-  bikeCamera.position.set(2.8, 2.0, 4.5);
-  bikeCamera.lookAt(0, 1.15, 0);
-    }
+  canvas.addEventListener("pointercancel", () => {
+    dragging
