@@ -1023,4 +1023,118 @@ function resetBikeView() {
   bikeCamera.lookAt(0, 1.1, 0);
 }
 
+// =====================================
+// REFITE BIKE - BLUETOOTH CONNECTION
+// =====================================
+
+let bluetoothDevice = null;
+let bluetoothServer = null;
+
+function addBluetoothPanel() {
+  if (document.getElementById("bluetoothPanel")) return;
+
+  const panel = document.createElement("div");
+  panel.id = "bluetoothPanel";
+
+  panel.style.cssText = `
+    background:#111827;
+    color:white;
+    padding:20px;
+    margin:20px 0;
+    border-radius:15px;
+    border:1px solid #374151;
+    text-align:center;
+  `;
+
+  panel.innerHTML = `
+    <h2>🔵 REFITE BIKE BLUETOOTH</h2>
+    <p id="btStatus">Status: Disconnected</p>
+    <p id="btDevice">Device: Not Connected</p>
+
+    <button id="btConnect"
+      style="padding:12px 20px;background:#16a34a;color:white;border:0;border-radius:8px;">
+      SCAN & CONNECT
+    </button>
+
+    <button id="btDisconnect"
+      style="padding:12px 20px;background:#dc2626;color:white;border:0;border-radius:8px;margin-left:8px;">
+      DISCONNECT
+    </button>
+  `;
+
+  document.body.appendChild(panel);
+
+  document.getElementById("btConnect")
+    .addEventListener("click", connectBluetooth);
+
+  document.getElementById("btDisconnect")
+    .addEventListener("click", disconnectBluetooth);
+}
+
+async function connectBluetooth() {
+  const status = document.getElementById("btStatus");
+  const deviceName = document.getElementById("btDevice");
+
+  if (!navigator.bluetooth) {
+    status.textContent = "Bluetooth not supported. Use Android Chrome.";
+    return;
+  }
+
+  if (!window.isSecureContext) {
+    status.textContent = "Open website using HTTPS.";
+    return;
+  }
+
+  try {
+    status.textContent = "Searching Bluetooth devices...";
+
+    bluetoothDevice = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true
+    });
+
+    bluetoothDevice.addEventListener(
+      "gattserverdisconnected",
+      () => {
+        status.textContent = "Status: Disconnected";
+        deviceName.textContent = "Device: Not Connected";
+        bluetoothServer = null;
+      }
+    );
+
+    status.textContent = "Connecting...";
+
+    bluetoothServer = await bluetoothDevice.gatt.connect();
+
+    status.textContent = "Status: Connected ✅";
+    deviceName.textContent =
+      "Device: " + (bluetoothDevice.name || "Unknown Device");
+
+    console.log("Bluetooth connected:", bluetoothDevice.name);
+
+  } catch (error) {
+    status.textContent = "Connection failed: " + error.message;
+  }
+}
+
+function disconnectBluetooth() {
+  if (bluetoothDevice && bluetoothDevice.gatt.connected) {
+    bluetoothDevice.gatt.disconnect();
+  }
+
+  bluetoothServer = null;
+
+  document.getElementById("btStatus").textContent =
+    "Status: Disconnected";
+
+  document.getElementById("btDevice").textContent =
+    "Device: Not Connected";
+}
+
+// Add Bluetooth panel when page loads
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", addBluetoothPanel);
+} else {
+  addBluetoothPanel();
+}
+
 
