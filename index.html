@@ -1,23 +1,18 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101827">
-
   <title>REFITE BIKE | Smart Garage</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding: 0;
       background: #080e19;
-      color: #ffffff;
+      color: white;
       font-family: Arial, sans-serif;
     }
 
@@ -34,10 +29,7 @@
       font-size: 27px;
     }
 
-    header p {
-      margin: 7px 0 0;
-      color: #b7c4d8;
-    }
+    header p { color: #b7c4d8; }
 
     nav {
       display: flex;
@@ -45,6 +37,9 @@
       padding: 12px;
       overflow-x: auto;
       background: #111c2d;
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
 
     nav a {
@@ -52,10 +47,12 @@
       color: white;
       text-decoration: none;
       background: #24344b;
-      padding: 10px 14px;
+      padding: 11px 14px;
       border-radius: 8px;
       font-size: 13px;
     }
+
+    nav a:active { background: #007da8; }
 
     main {
       padding: 14px;
@@ -71,11 +68,7 @@
       margin-bottom: 18px;
     }
 
-    h2 {
-      color: #00c8ff;
-      margin-top: 0;
-      font-size: 20px;
-    }
+    h2 { color: #00c8ff; }
 
     button {
       background: #007da8;
@@ -88,18 +81,11 @@
       cursor: pointer;
     }
 
-    button:active {
-      transform: scale(0.97);
-    }
+    button:active { transform: scale(.97); }
 
-    .danger {
-      background: #b83242;
-    }
+    .danger { background: #b83242; }
 
-    .status {
-      color: #a8dfff;
-      overflow-wrap: anywhere;
-    }
+    .status { color: #a8dfff; overflow-wrap: anywhere; }
 
     .data {
       background: #07111f;
@@ -118,6 +104,43 @@
       min-height: 45px;
     }
 
+    .panel {
+      background: #14243a;
+      border: 1px solid #29415d;
+      border-radius: 10px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+
+    .bike-grid, .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .bike-card, .part-card {
+      background: #14243a;
+      border: 1px solid #29415d;
+      padding: 14px;
+      border-radius: 12px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .bike-card h3, .part-card h3 {
+      font-size: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .bike-icon, .part-icon { font-size: 35px; }
+
+    #bike3d canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
     footer {
       text-align: center;
       padding: 20px;
@@ -134,8 +157,12 @@
 </header>
 
 <nav>
-  <a href="#home">Home</a>
-  <a href="#wiring">3D Wiring</a>
+  <a href="#wiring"
+     onclick="showDashboard(); return true;">Home</a>
+
+  <a href="#wiring"
+     onclick="showBikes(); return true;">3D Wiring</a>
+
   <a href="#bluetoothPanel">Bluetooth</a>
   <a href="#wifiPanel">Wi-Fi</a>
   <a href="#diagnosticPanel">Diagnostics</a>
@@ -147,13 +174,19 @@
   <section id="home">
     <h2>🏍️ Welcome to REFITE BIKE</h2>
     <p>Motorcycle Wiring, 3D Models and ECU Diagnostic Center.</p>
+
+    <button onclick="showDashboard(); document.getElementById('wiring').scrollIntoView({behavior:'smooth'});">
+      OPEN 3D DASHBOARD
+    </button>
+
+    <button onclick="showBikes(); document.getElementById('wiring').scrollIntoView({behavior:'smooth'});">
+      SELECT MOTORCYCLE
+    </button>
   </section>
 
   <section id="wiring">
     <h2>⚡ 3D Motorcycle Wiring System</h2>
     <p>Interactive motorcycle wiring and 3D model.</p>
-
-    <!-- Existing 3D app.js can render here -->
     <div id="content"></div>
   </section>
 
@@ -162,26 +195,14 @@
     <p id="btStatus" class="status">Status: Disconnected</p>
     <p id="btDevice">Device: Not Connected</p>
 
-    <button id="btConnect" onclick="connectBluetooth()">
-      SCAN & CONNECT
-    </button>
-
-    <button class="danger" onclick="disconnectBluetooth()">
-      DISCONNECT
-    </button>
+    <button onclick="connectBluetooth()">SCAN & CONNECT</button>
+    <button class="danger" onclick="disconnectBluetooth()">DISCONNECT</button>
   </section>
 
   <section id="wifiPanel">
     <h2>📶 Wi-Fi ELM327</h2>
-    <p class="status" id="wifiStatus">
-      Status: Not Connected
-    </p>
-
-    <p>
-      Wi-Fi adapter connection requires a compatible local
-      TCP/WebSocket bridge.
-    </p>
-
+    <p class="status" id="wifiStatus">Status: Not Connected</p>
+    <p>Wi-Fi adapter connection requires a compatible local TCP/WebSocket bridge.</p>
     <button onclick="alert('Wi-Fi adapter setup requires a compatible bridge.')">
       WI-FI SETUP
     </button>
@@ -190,43 +211,22 @@
   <section id="diagnosticPanel">
     <h2>🛠️ DIAGNOSTIC CENTER</h2>
 
-    <p id="diagStatus" class="status">
-      Scanner: Disconnected
-    </p>
+    <p id="diagStatus" class="status">Scanner: Disconnected</p>
 
     <h3>OBD2 CONNECTION</h3>
 
-    <button onclick="connectDiagnosticBluetooth()">
-      Bluetooth Connect
-    </button>
-
-    <button onclick="connectDiagnosticWifi()">
-      Wi-Fi Connect
-    </button>
-
-    <button class="danger" onclick="disconnectDiagnostic()">
-      Disconnect
-    </button>
+    <button onclick="connectDiagnosticBluetooth()">Bluetooth Connect</button>
+    <button onclick="connectDiagnosticWifi()">Wi-Fi Connect</button>
+    <button class="danger" onclick="disconnectDiagnostic()">Disconnect</button>
 
     <hr>
 
     <h3>FAULT CODE SCANNER</h3>
 
-    <button onclick="sendOBDCommand('03')">
-      READ DTC
-    </button>
-
-    <button onclick="sendOBDCommand('07')">
-      PENDING DTC
-    </button>
-
-    <button onclick="sendOBDCommand('0A')">
-      PERMANENT DTC
-    </button>
-
-    <button class="danger" onclick="clearDiagnosticCodes()">
-      CLEAR DTC
-    </button>
+    <button onclick="sendOBDCommand('03')">READ DTC</button>
+    <button onclick="sendOBDCommand('07')">PENDING DTC</button>
+    <button onclick="sendOBDCommand('0A')">PERMANENT DTC</button>
+    <button class="danger" onclick="clearDiagnosticCodes()">CLEAR DTC</button>
 
     <h3>LIVE DATA</h3>
 
@@ -251,17 +251,11 @@
   <p>Smart Motorcycle Garage</p>
 </footer>
 
-<!-- Three.js -->
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-
-<!-- Existing main bike system -->
 <script src="./app.js"></script>
-
-<!-- Diagnostic system -->
 <script src="./diagnostic.js"></script>
-
-<!-- Existing login and authentication -->
 <script type="module" src="./auth.js"></script>
 
 </body>
 </html>
+
