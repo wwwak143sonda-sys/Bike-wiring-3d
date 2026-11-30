@@ -1,9 +1,8 @@
-
 "use strict";
 
 // ==========================================
 // REFITE BIKE - COMPLETE FIREBASE AUTH SYSTEM
-// 3D SUPERBIKE LOGIN + USER / ADMIN ACCESS
+// 3D SUPERBIKE + USER LOGIN + ADMIN ACCESS
 // ==========================================
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -29,7 +28,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 // ==========================================
-// FIREBASE CONFIG - YOUR EXISTING PROJECT
+// FIREBASE CONFIG
 // ==========================================
 
 const firebaseConfig = {
@@ -47,20 +46,16 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const googleProvider = new GoogleAuthProvider();
 
-// ==========================================
-// GLOBAL SETTINGS
-// ==========================================
-
 let currentUser = null;
 let currentRole = "USER";
 let loginMode = "login";
-let bikeAnimationId = null;
 let bikeRenderer = null;
+let bikeAnimationId = null;
 
 const $ = (id) => document.getElementById(id);
 
 // ==========================================
-// LOGIN PAGE DESIGN
+// LOGIN PAGE
 // ==========================================
 
 const loginPage = document.createElement("div");
@@ -74,12 +69,14 @@ loginPage.innerHTML = `
   z-index:999999;
   overflow:auto;
   background:
-    radial-gradient(circle at 50% 20%,#123c67 0%,#071321 45%,#02050b 100%);
+    radial-gradient(circle at 50% 20%,#123c67,#071321 48%,#02050b);
   color:#fff;
   font-family:Arial,sans-serif;
 }
 
-#refiteLoginPage * { box-sizing:border-box; }
+#refiteLoginPage * {
+  box-sizing:border-box;
+}
 
 #refiteLoginPage .login-layout {
   min-height:100%;
@@ -88,7 +85,7 @@ loginPage.innerHTML = `
   align-items:center;
   max-width:1400px;
   margin:auto;
-  padding:35px;
+  padding:30px;
   gap:30px;
 }
 
@@ -99,7 +96,7 @@ loginPage.innerHTML = `
 
 #refiteLoginPage .brand {
   color:#48c7ff;
-  font-size:34px;
+  font-size:36px;
   font-weight:900;
   letter-spacing:5px;
   text-shadow:0 0 20px #008cff;
@@ -130,7 +127,7 @@ loginPage.innerHTML = `
   padding:35px;
   border:1px solid #238acb;
   border-radius:22px;
-  background:rgba(5,17,32,.88);
+  background:rgba(5,17,32,.9);
   box-shadow:0 0 35px rgba(0,145,255,.24);
   backdrop-filter:blur(18px);
 }
@@ -142,7 +139,7 @@ loginPage.innerHTML = `
 
 #refiteLoginPage .subheading {
   color:#91aabe;
-  margin-bottom:28px;
+  margin-bottom:25px;
   font-size:13px;
 }
 
@@ -178,6 +175,11 @@ loginPage.innerHTML = `
   font-size:14px;
 }
 
+#refiteLoginPage button:disabled {
+  opacity:.6;
+  cursor:wait;
+}
+
 #refiteLoginPage .primary-btn {
   width:100%;
   margin-top:22px;
@@ -192,14 +194,6 @@ loginPage.innerHTML = `
   color:white;
   background:#182c40;
   border:1px solid #35536c;
-}
-
-#refiteLoginPage .secondary-btn {
-  width:100%;
-  margin-top:12px;
-  background:transparent;
-  color:#65c9ff;
-  border:1px solid #28668d;
 }
 
 #refiteLoginPage .link-row {
@@ -219,7 +213,7 @@ loginPage.innerHTML = `
 #refiteLoginPage .message {
   min-height:20px;
   margin-top:14px;
-  color:#ffb7b7;
+  color:#ffaaaa;
   font-size:12px;
   line-height:1.5;
   overflow-wrap:anywhere;
@@ -239,16 +233,16 @@ loginPage.innerHTML = `
 @media(max-width:850px) {
   #refiteLoginPage .login-layout {
     grid-template-columns:1fr;
-    padding:20px;
-    gap:10px;
+    padding:18px;
+    gap:8px;
   }
 
   #refiteBikeCanvas {
-    height:270px;
+    height:260px;
   }
 
   #refiteLoginPage .brand {
-    font-size:26px;
+    font-size:27px;
   }
 
   #refiteLoginPage .login-card {
@@ -321,35 +315,33 @@ loginPage.innerHTML = `
     </div>
 
   </section>
-
 </div>
 `;
 
 document.body.appendChild(loginPage);
 
 // ==========================================
-// WEBSITE VISIBILITY
+// LOGIN PAGE VISIBILITY - FIXED
 // ==========================================
 
-function showWebsite() {
-  const loginPage = document.getElementById("loginPage");
-  const website = document.getElementById("home");
+function showWebsite(isLoggedIn) {
+  const page = document.getElementById("refiteLoginPage");
 
-  if (loginPage) {
-    loginPage.style.display = "none";
-    loginPage.hidden = true;
+  if (!page) return;
+
+  if (isLoggedIn) {
+    page.style.display = "none";
+    page.hidden = true;
+  } else {
+    page.hidden = false;
+    page.style.display = "block";
   }
 
-  if (website) {
-    website.style.display = "block";
-    website.hidden = false;
-  }
-
-  document.body.classList.add("logged-in");
+  document.body.classList.toggle("logged-in", !!isLoggedIn);
 }
 
 // ==========================================
-// MESSAGES
+// MESSAGE AND ERROR HANDLING
 // ==========================================
 
 function showMessage(message, success = false) {
@@ -371,7 +363,7 @@ function friendlyError(error) {
     "auth/network-request-failed": "Network connection failed.",
     "auth/popup-closed-by-user": "Google login was cancelled.",
     "auth/popup-blocked": "Popup blocked. Please allow popups.",
-    "auth/unauthorized-domain": "This website domain is not authorized in Firebase."
+    "auth/unauthorized-domain": "Website domain is not authorized in Firebase."
   };
 
   return errors[error.code] || error.message || "Something went wrong.";
@@ -387,21 +379,22 @@ function setMode(mode) {
   const register = mode === "register";
 
   $("nameGroup").classList.toggle("hidden", !register);
+
   $("authHeading").innerHTML = register
     ? `<h2>Create Account</h2>
        <div class="subheading">Join REFITE BIKE Smart Garage</div>`
     : `<h2>Welcome Back</h2>
        <div class="subheading">Login to your Smart Garage</div>`;
 
-  $("authSubmit").textContent = register ? "CREATE ACCOUNT" : "LOGIN";
+  $("authSubmit").textContent =
+    register ? "CREATE ACCOUNT" : "LOGIN";
 
   $("switchMode").textContent = register
     ? "Already have an account? Login"
     : "Create Account";
 
-  $("authPassword").autocomplete = register
-    ? "new-password"
-    : "current-password";
+  $("authPassword").autocomplete =
+    register ? "new-password" : "current-password";
 
   showMessage("");
 }
@@ -411,7 +404,7 @@ $("switchMode").addEventListener("click", () => {
 });
 
 // ==========================================
-// CREATE USER PROFILE
+// FIRESTORE USER PROFILE
 // ==========================================
 
 async function createUserProfile(user) {
@@ -431,6 +424,7 @@ async function createUserProfile(user) {
   }
 
   const data = snapshot.data();
+
   return String(data.role || "USER").toUpperCase();
 }
 
@@ -471,7 +465,12 @@ $("authForm").addEventListener("submit", async (event) => {
       showMessage("Account created successfully!", true);
 
     } else {
-      await signInWithEmailAndPassword(auth, email, password);
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
       showMessage("Login successful!", true);
     }
 
@@ -512,14 +511,19 @@ $("forgotPassword").addEventListener("click", async () => {
 
   try {
     await sendPasswordResetEmail(auth, email);
-    showMessage("Password reset email sent. Check your inbox.", true);
+
+    showMessage(
+      "Password reset email sent. Check your inbox.",
+      true
+    );
+
   } catch (error) {
     showMessage(friendlyError(error));
   }
 });
 
 // ==========================================
-// ADMIN ACCESS CONTROL
+// ADMIN VISIBILITY
 // ==========================================
 
 function updateAdminVisibility(role) {
@@ -550,12 +554,15 @@ function updateAdminVisibility(role) {
 // ==========================================
 
 onAuthStateChanged(auth, async (user) => {
+
   if (!user) {
     currentUser = null;
     currentRole = "USER";
 
     updateAdminVisibility("USER");
     showWebsite(false);
+
+    console.log("REFITE BIKE: User logged out");
     return;
   }
 
@@ -566,11 +573,13 @@ onAuthStateChanged(auth, async (user) => {
   } catch (error) {
     console.error("User profile error:", error);
 
-    // Fail closed: no admin access if role cannot be verified.
+    // No admin access if role cannot be verified.
     currentRole = "USER";
   }
 
   updateAdminVisibility(currentRole);
+
+  // FIX: Hide the correct login page after authentication.
   showWebsite(true);
 
   console.log("REFITE BIKE logged in:", user.email);
@@ -591,34 +600,30 @@ window.logoutUser = async function () {
 };
 
 // ==========================================
-// 3D SUPERBIKE MODEL
-// Requires Three.js loaded before auth.js
+// 3D SUPERBIKE
+// Three.js must load before auth.js
 // ==========================================
 
 function start3DBike() {
   const canvas = $("refiteBikeCanvas");
 
   if (!canvas || !window.THREE) {
-    console.warn("Three.js not found. Check index.html script.");
+    console.warn("Three.js not found. Check index.html.");
     return;
   }
 
-  const THREE = window.THREE;
-
   if (bikeRenderer) return;
 
+  const THREE = window.THREE;
+
   const scene = new THREE.Scene();
-  scene.background = null;
 
   const camera = new THREE.PerspectiveCamera(
-    38,
-    1,
-    0.1,
-    100
+    38, 1, 0.1, 100
   );
 
-  camera.position.set(5, 2.7, 7);
-  camera.lookAt(0, 1, 0);
+  camera.position.set(4.5, 2.8, 7);
+  camera.lookAt(0, 1.1, 0);
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -627,20 +632,21 @@ function start3DBike() {
   });
 
   bikeRenderer = renderer;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
+  renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio || 1, 2)
+  );
 
-  if (renderer.outputEncoding !== undefined) {
-    renderer.outputEncoding = THREE.sRGBEncoding;
-  }
+  scene.add(new THREE.AmbientLight(0xffffff, 1.3));
 
-  scene.add(new THREE.AmbientLight(0xffffff, 1.2));
-
-  const blueLight = new THREE.PointLight(0x168cff, 2.5, 20);
+  const blueLight = new THREE.PointLight(
+    0x168cff, 2.5, 20
+  );
   blueLight.position.set(2, 4, 4);
   scene.add(blueLight);
 
-  const whiteLight = new THREE.DirectionalLight(0xffffff, 2);
+  const whiteLight = new THREE.DirectionalLight(
+    0xffffff, 2
+  );
   whiteLight.position.set(-4, 6, 5);
   scene.add(whiteLight);
 
@@ -679,9 +685,7 @@ function start3DBike() {
 
   const red = new THREE.MeshStandardMaterial({
     color: 0xff202d,
-    emissive: 0x550000,
-    metalness: 0.4,
-    roughness: 0.3
+    emissive: 0x550000
   });
 
   const headlight = new THREE.MeshStandardMaterial({
@@ -690,12 +694,10 @@ function start3DBike() {
     emissiveIntensity: 2
   });
 
-  function addMesh(geometry, material, x, y, z, parent = bike) {
+  function addMesh(geometry, material, x, y, z) {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    parent.add(mesh);
+    bike.add(mesh);
     return mesh;
   }
 
@@ -705,6 +707,7 @@ function start3DBike() {
       material,
       x, y, z
     );
+
     mesh.scale.set(sx, sy, sz);
     return mesh;
   }
@@ -712,21 +715,25 @@ function start3DBike() {
   function cylinderBetween(a, b, radius, material, parent = bike) {
     const start = new THREE.Vector3(...a);
     const end = new THREE.Vector3(...b);
-    const direction = new THREE.Vector3().subVectors(end, start);
 
-    const mesh = addMesh(
-      new THREE.CylinderGeometry(radius, radius, direction.length(), 12),
-      material,
-      0, 0, 0,
-      parent
+    const direction = new THREE.Vector3()
+      .subVectors(end, start);
+
+    const mesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(
+        radius, radius, direction.length(), 12
+      ),
+      material
     );
 
     mesh.position.copy(start).add(end).multiplyScalar(0.5);
+
     mesh.quaternion.setFromUnitVectors(
       new THREE.Vector3(0, 1, 0),
       direction.normalize()
     );
 
+    parent.add(mesh);
     return mesh;
   }
 
@@ -740,6 +747,7 @@ function start3DBike() {
       new THREE.TorusGeometry(0.57, 0.12, 16, 64),
       black
     );
+
     tire.rotation.y = Math.PI / 2;
     wheel.add(tire);
 
@@ -747,6 +755,7 @@ function start3DBike() {
       new THREE.TorusGeometry(0.43, 0.035, 10, 48),
       silver
     );
+
     rim.rotation.y = Math.PI / 2;
     wheel.add(rim);
 
@@ -754,6 +763,7 @@ function start3DBike() {
       new THREE.CylinderGeometry(0.09, 0.09, 0.18, 24),
       silver
     );
+
     hub.rotation.z = Math.PI / 2;
     wheel.add(hub);
 
@@ -773,6 +783,7 @@ function start3DBike() {
       new THREE.TorusGeometry(0.29, 0.025, 8, 48),
       red
     );
+
     brake.rotation.y = Math.PI / 2;
     brake.position.z = 0.11;
     wheel.add(brake);
@@ -783,7 +794,7 @@ function start3DBike() {
   makeWheel(-1.65);
   makeWheel(1.55);
 
-  // Frame and engine
+  // Frame
   cylinderBetween(
     [-1.45, 1.05, 0],
     [0.8, 1.12, 0],
@@ -798,6 +809,7 @@ function start3DBike() {
     dark
   );
 
+  // Engine
   sphere(-0.15, 0.96, 0, 0.52, 0.4, 0.4, silver);
   sphere(-0.15, 1.03, 0, 0.43, 0.31, 0.43, dark);
 
@@ -805,7 +817,7 @@ function start3DBike() {
   sphere(-0.05, 1.76, 0, 0.72, 0.42, 0.43, blue);
   sphere(-0.02, 2.04, 0, 0.35, 0.09, 0.35, white);
 
-  // Main sportbike fairings
+  // Fairings
   sphere(0.7, 1.55, 0, 0.72, 0.45, 0.49, white);
   sphere(0.95, 1.53, 0.32, 0.58, 0.27, 0.2, blue);
   sphere(0.95, 1.53, -0.32, 0.58, 0.27, 0.2, blue);
@@ -815,22 +827,21 @@ function start3DBike() {
   sphere(-0.85, 1.87, 0, 0.32, 0.11, 0.3, dark);
   sphere(-1.28, 1.95, 0, 0.23, 0.15, 0.27, red);
 
-  // Front cowl
+  // Front cowl and headlight
   sphere(1.48, 1.95, 0, 0.43, 0.5, 0.43, blue);
   sphere(1.72, 1.84, 0, 0.12, 0.22, 0.27, headlight);
 
   // Windscreen
-  const screen = addMesh(
-    new THREE.SphereGeometry(0.35, 24, 16),
+  const screen = sphere(
+    1.35, 2.32, 0,
+    0.18, 0.35, 0.25,
     new THREE.MeshPhysicalMaterial({
       color: 0x9adfff,
       transparent: true,
       opacity: 0.38,
       roughness: 0.08
-    }),
-    1.35, 2.32, 0
+    })
   );
-  screen.scale.set(0.5, 0.5, 0.7);
 
   // Front forks
   cylinderBetween(
@@ -847,7 +858,7 @@ function start3DBike() {
     silver
   );
 
-  // Rear suspension and swingarm
+  // Rear swingarm and suspension
   cylinderBetween(
     [-1.4, 0.85, 0],
     [-0.35, 1.12, 0],
@@ -895,7 +906,7 @@ function start3DBike() {
     silver
   );
 
-  // Decorative racing stripes
+  // Racing stripes
   sphere(0.45, 1.85, 0.43, 0.38, 0.035, 0.025, red);
   sphere(0.45, 1.85, -0.43, 0.38, 0.035, 0.025, red);
 
@@ -904,4 +915,26 @@ function start3DBike() {
     new THREE.CircleGeometry(2.4, 48),
     new THREE.MeshBasicMaterial({
       color: 0x087fff,
-      tran
+      transparent: true,
+      opacity: 0.18
+    })
+  );
+
+  glow.rotation.x = -Math.PI / 2;
+  glow.position.y = 0.04;
+  scene.add(glow);
+
+  // Resize canvas
+  function resizeBike() {
+    const width = canvas.clientWidth || 500;
+    const height = canvas.clientHeight || 400;
+
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(width, height, false);
+  }
+
+  resizeBike();
+
+         
