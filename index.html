@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -66,6 +67,7 @@
       border-radius: 13px;
       padding: 17px;
       margin-bottom: 18px;
+      scroll-margin-top: 75px;
     }
 
     h2 { color: #00c8ff; }
@@ -85,7 +87,10 @@
 
     .danger { background: #b83242; }
 
-    .status { color: #a8dfff; overflow-wrap: anywhere; }
+    .status {
+      color: #a8dfff;
+      overflow-wrap: anywhere;
+    }
 
     .data {
       background: #07111f;
@@ -158,15 +163,16 @@
 
 <nav>
   <a href="#wiring"
-     onclick="showDashboard(); return true;">Home</a>
+     onclick="showDashboard();">Home</a>
 
   <a href="#wiring"
-     onclick="showBikes(); return true;">3D Wiring</a>
+     onclick="showBikes();">3D Wiring</a>
 
   <a href="#bluetoothPanel">Bluetooth</a>
   <a href="#wifiPanel">Wi-Fi</a>
   <a href="#diagnosticPanel">Diagnostics</a>
   <a href="#account">Account</a>
+  <a href="#adminPanel">🔐 Admin</a>
 </nav>
 
 <main>
@@ -203,6 +209,7 @@
     <h2>📶 Wi-Fi ELM327</h2>
     <p class="status" id="wifiStatus">Status: Not Connected</p>
     <p>Wi-Fi adapter connection requires a compatible local TCP/WebSocket bridge.</p>
+
     <button onclick="alert('Wi-Fi adapter setup requires a compatible bridge.')">
       WI-FI SETUP
     </button>
@@ -239,9 +246,34 @@
   </section>
 
   <section id="account">
-    <h2>👤 Account / Admin</h2>
-    <p>Existing authentication system.</p>
+    <h2>👤 Account</h2>
+    <p>Login and Registration</p>
     <div id="auth"></div>
+  </section>
+
+  <!-- ADMIN PANEL -->
+
+  <section id="adminPanel">
+    <h2>🔐 REFITE BIKE ADMIN PANEL</h2>
+
+    <div class="panel">
+      <h3>Admin Dashboard</h3>
+      <p class="status">
+        Welcome to REFITE BIKE Administration.
+      </p>
+
+      <div id="adminContent">
+        <p>Admin authentication will be connected here.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>⚙️ Website Management</h3>
+      <p>Manage website settings and users.</p>
+      <p class="status">
+        Admin access control will be activated after authentication integration.
+      </p>
+    </div>
   </section>
 
 </main>
@@ -258,4 +290,3 @@
 
 </body>
 </html>
-
