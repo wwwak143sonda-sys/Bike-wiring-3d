@@ -9,55 +9,80 @@ const bikes = [
 ];
 
 const parts = [
-  "Battery",
-  "ECU",
-  "Main Fuse",
-  "Ignition Coil",
-  "Fuel Injector",
-  "Crankshaft Sensor",
-  "Regulator Rectifier",
-  "Starter Relay",
-  "ABS Sensor"
+  ["Battery", "Stores electrical energy"],
+  ["ECU", "Controls engine electronic functions"],
+  ["Main Fuse", "Protects the main electrical circuit"],
+  ["Ignition Coil", "Produces high voltage for spark"],
+  ["Fuel Injector", "Supplies fuel to engine"],
+  ["Crankshaft Sensor", "Detects crankshaft position"],
+  ["Regulator Rectifier", "Regulates charging voltage"],
+  ["Starter Relay", "Controls starter motor current"],
+  ["ABS Sensor", "Measures wheel rotation"]
 ];
 
 function showBikes() {
   const area = document.getElementById("content");
-  area.innerHTML = "<h2>Bike Models</h2>";
+  area.innerHTML = "<h2>🏍 Select Bike Model</h2>";
 
-  bikes.forEach(bike => {
+  bikes.forEach((bike, i) => {
     area.innerHTML += `
       <div class="panel">
         <h3>${bike}</h3>
-        <button onclick="showDiagram('${bike}')">
-          Open Wiring
+        <button onclick="showDiagram(${i})">
+          Open Wiring Diagram
         </button>
       </div>`;
   });
 }
 
-function showDiagram(bike) {
-  document.getElementById("content").innerHTML = `
-    <h2>${bike}</h2>
+function showDiagram(index) {
+  const area = document.getElementById("content");
+  area.innerHTML = `
+    <h2>${bikes[index]}</h2>
     <div class="panel">
-      <h3>Electrical Components</h3>
-      ${parts.map(part => `
-        <p>⚡ ${part}</p>
-      `).join("")}
+      <h3>Electrical System</h3>
+      <p>🔋 Battery → Main Fuse → Ignition Switch</p>
+      <p>⚡ ECU → Sensors → Engine Control</p>
+      <p>🔌 Regulator → Battery Charging</p>
+      <p>Note: Illustrative connections only. Verify model-specific wiring before repair.</p>
     </div>
+    <button onclick="showBikes()">Back to Bikes</button>
   `;
+}
+
+function showParts() {
+  const area = document.getElementById("content");
+  area.innerHTML = "<h2>🔧 Electrical Parts Details</h2>";
+
+  parts.forEach(part => {
+    area.innerHTML += `
+      <div class="panel">
+        <h3>${part[0]}</h3>
+        <p>${part[1]}</p>
+      </div>`;
+  });
 }
 
 function searchParts() {
   const value = document.getElementById("search").value.toLowerCase();
-  const result = parts.filter(p => p.toLowerCase().includes(value));
+  const result = parts.filter(p =>
+    p[0].toLowerCase().includes(value)
+  );
 
   document.getElementById("content").innerHTML =
     "<h2>Search Results</h2>" +
-    result.map(p => `<div class="panel">${p}</div>`).join("");
+    result.map(p => `
+      <div class="panel">
+        <h3>${p[0]}</h3>
+        <p>${p[1]}</p>
+      </div>
+    `).join("");
 }
 
-function showParts() {
-  document.getElementById("content").innerHTML =
-    "<h2>Parts Details</h2>" +
-    parts.map(p => `<div class="panel">⚡ ${p}</div>`).join("");
+function showAdmin() {
+  document.getElementById("content").innerHTML = `
+    <h2>Admin Panel</h2>
+    <p>Admin panel setup is pending.</p>
+    <p>Secure login will be added in a later step.</p>
+  `;
 }
