@@ -39,12 +39,26 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const googleProvider = new GoogleAuthProvider();
 
-// HIDE WEBSITE UNTIL LOGIN
+// WEBSITE ELEMENTS
 
-const appShell = document.querySelector(".app-shell");
+const adminPanel = document.getElementById("adminPanel");
 
-if (appShell) {
-  appShell.style.display = "none";
+const adminLink = document.querySelector(
+  'nav a[href="#adminPanel"]'
+);
+
+const websiteElements = document.querySelectorAll(
+  "header, nav, main, footer"
+);
+
+// HIDE ADMIN PANEL INITIALLY
+
+if (adminPanel) {
+  adminPanel.style.display = "none";
+}
+
+if (adminLink) {
+  adminLink.style.display = "none";
 }
 
 // LOGIN PAGE
@@ -55,6 +69,9 @@ loginPage.id = "loginPage";
 loginPage.innerHTML = `
 <style>
 #loginPage {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
   min-height: 100vh;
   background: radial-gradient(circle at top, #17365b, #080d18 65%);
   display: flex;
@@ -64,16 +81,17 @@ loginPage.innerHTML = `
   box-sizing: border-box;
   color: white;
   font-family: Arial, sans-serif;
+  overflow-y: auto;
 }
 
 .login-card {
   width: 100%;
   max-width: 390px;
-  box-sizing: border-box;
   background: rgba(15,25,43,.96);
   border: 1px solid #28466c;
   border-radius: 20px;
   padding: 28px;
+  box-sizing: border-box;
   box-shadow: 0 15px 50px #0008;
 }
 
@@ -85,7 +103,6 @@ loginPage.innerHTML = `
 .login-card h1 {
   text-align: center;
   font-size: 23px;
-  margin-bottom: 5px;
 }
 
 .login-subtitle {
@@ -116,13 +133,11 @@ loginPage.innerHTML = `
   background: #1685f8;
   color: white;
   font-weight: bold;
-  font-size: 14px;
   cursor: pointer;
 }
 
 .login-card button:disabled {
   opacity: .6;
-  cursor: wait;
 }
 
 .login-card .google-btn {
@@ -133,7 +148,6 @@ loginPage.innerHTML = `
 .login-card .link-btn {
   background: transparent;
   color: #55aaff;
-  margin-top: 5px;
 }
 
 #authMessage {
@@ -141,27 +155,17 @@ loginPage.innerHTML = `
   font-size: 13px;
   text-align: center;
   min-height: 18px;
-  margin-top: 12px;
-}
-
-#logoutButton {
-  background: #d83b49;
-  color: white;
-  border: 0;
-  padding: 9px 13px;
-  border-radius: 8px;
-  cursor: pointer;
-  margin-left: 10px;
+  overflow-wrap: anywhere;
 }
 </style>
 
 <div class="login-card">
   <div class="login-logo">🏍️</div>
 
-  <h1>BIKE WIRING 3D</h1>
+  <h1>REFITE BIKE</h1>
 
   <p class="login-subtitle">
-    Welcome to your 3D Garage
+    Smart Garage Login System
   </p>
 
   <form id="authForm">
@@ -177,7 +181,7 @@ loginPage.innerHTML = `
     <input
       id="authPassword"
       type="password"
-      placeholder="Password (minimum 6 characters)"
+      placeholder="Password"
       minlength="6"
       autocomplete="current-password"
       required
@@ -219,42 +223,61 @@ function showMessage(text) {
   message.textContent = text;
 }
 
-// EMAIL LOGIN / ACCOUNT CREATION
+// SHOW / HIDE WEBSITE
+
+function showWebsite(show) {
+
+  websiteElements.forEach(element => {
+    element.style.display = show ? "" : "none";
+  });
+
+  loginPage.style.display = show ? "none" : "flex";
+}
+
+// EMAIL LOGIN / SIGNUP
 
 document.getElementById("authForm").addEventListener(
   "submit",
   async (event) => {
+
     event.preventDefault();
 
-    const email = document
-      .getElementById("authEmail")
+    const email = document.getElementById("authEmail")
       .value.trim();
 
     const password = passwordInput.value;
 
     try {
+
       submitButton.disabled = true;
       showMessage("Please wait...");
 
       if (createMode) {
+
         await createUserWithEmailAndPassword(
           auth,
           email,
           password
         );
+
       } else {
+
         await signInWithEmailAndPassword(
           auth,
           email,
           password
         );
+
       }
 
     } catch (error) {
+
       showMessage(error.message);
 
     } finally {
+
       submitButton.disabled = false;
+
     }
   }
 );
@@ -264,6 +287,7 @@ document.getElementById("authForm").addEventListener(
 document.getElementById("switchMode").addEventListener(
   "click",
   () => {
+
     createMode = !createMode;
 
     submitButton.textContent = createMode
@@ -288,16 +312,17 @@ document.getElementById("switchMode").addEventListener(
 document.getElementById("googleLogin").addEventListener(
   "click",
   async () => {
+
     try {
+
       showMessage("Opening Google login...");
 
-      await signInWithPopup(
-        auth,
-        googleProvider
-      );
+      await signInWithPopup(auth, googleProvider);
 
     } catch (error) {
+
       showMessage(error.message);
+
     }
   }
 );
@@ -307,8 +332,8 @@ document.getElementById("googleLogin").addEventListener(
 document.getElementById("forgotPassword").addEventListener(
   "click",
   async () => {
-    const email = document
-      .getElementById("authEmail")
+
+    const email = document.getElementById("authEmail")
       .value.trim();
 
     if (!email) {
@@ -317,14 +342,15 @@ document.getElementById("forgotPassword").addEventListener(
     }
 
     try {
+
       await sendPasswordResetEmail(auth, email);
 
-      showMessage(
-        "Password reset email sent. Check your inbox."
-      );
+      showMessage("Password reset email sent.");
 
     } catch (error) {
+
       showMessage(error.message);
+
     }
   }
 );
@@ -332,107 +358,157 @@ document.getElementById("forgotPassword").addEventListener(
 // LOGOUT
 
 window.logoutUser = async function () {
+
   try {
+
     await signOut(auth);
 
   } catch (error) {
+
     alert(error.message);
+
   }
 };
 
-// ADMIN / MEMBER NAVIGATION
+// ADMIN ACCESS CONTROL
 
-function updateRoleAccess(role) {
-  const adminButton = document.querySelector(
-    'button[onclick="showAdmin()"]'
-  );
+function updateRoleAccess(role, user) {
 
-  if (adminButton) {
-    adminButton.style.display =
-      role === "admin" ? "" : "none";
+  const isAdmin = role === "admin";
+
+  // Admin navigation
+
+  if (adminLink) {
+    adminLink.style.display = isAdmin ? "" : "none";
+  }
+
+  // Admin panel
+
+  if (adminPanel) {
+
+    adminPanel.style.display = isAdmin ? "" : "none";
+
+    const adminContent = document.getElementById(
+      "adminContent"
+    );
+
+    if (adminContent && isAdmin) {
+
+      adminContent.innerHTML = `
+        <h3>Welcome, Administrator</h3>
+
+        <p class="status">
+          Admin Login Successful
+        </p>
+
+        <div class="data">
+          <strong>Account:</strong>
+          ${escapeHTML(user.email || "Admin")}
+        </div>
+
+        <div class="data">
+          <strong>Role:</strong> ADMIN
+        </div>
+
+        <div class="data">
+          <strong>Status:</strong> Active
+        </div>
+
+        <button onclick="logoutUser()" class="danger">
+          ADMIN LOGOUT
+        </button>
+      `;
+
+    } else if (adminContent) {
+
+      adminContent.textContent =
+        "Admin access is restricted.";
+
+    }
   }
 }
 
-// AUTHENTICATION STATE + FIRESTORE ROLE CHECK
+// SAFE HTML TEXT
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+// AUTHENTICATION STATE
 
 onAuthStateChanged(auth, async (user) => {
 
   if (!user) {
+
     window.currentUserRole = null;
 
-    if (appShell) {
-      appShell.style.display = "none";
-    }
+    updateRoleAccess("member", null);
 
-    loginPage.style.display = "flex";
-
-    const oldLogout = document.getElementById(
-      "logoutButton"
-    );
-
-    if (oldLogout) {
-      oldLogout.remove();
-    }
+    showWebsite(false);
 
     return;
   }
 
-  // Keep website hidden while checking role
+  // Hide website until role check completes
 
-  if (appShell) {
-    appShell.style.display = "none";
-  }
+  showWebsite(false);
 
-  loginPage.style.display = "flex";
   showMessage("Checking account permissions...");
 
   try {
 
-    const userRef = doc(
-      db,
-      "users",
-      user.uid
-    );
+    const userRef = doc(db, "users", user.uid);
 
     const userSnapshot = await getDoc(userRef);
 
-    // Existing Admin document = admin.
-    // Other accounts without an Admin document = member.
-
-    const role = userSnapshot.exists() &&
+    const role =
+      userSnapshot.exists() &&
       userSnapshot.data().role === "admin"
         ? "admin"
         : "member";
 
     window.currentUserRole = role;
 
-    // Show website after role check
+    // Apply role permissions
 
-    loginPage.style.display = "none";
+    updateRoleAccess(role, user);
 
-    if (appShell) {
-      appShell.style.display = "";
-    }
+    // Show website
 
-    // Show Admin Panel only to Admin
+    showWebsite(true);
 
-    updateRoleAccess(role);
+    // Account information
 
-    // Add logout button
+    const authContainer = document.getElementById("auth");
 
-    const topRight = document.querySelector(".top-right");
+    if (authContainer) {
 
-    if (
-      topRight &&
-      !document.getElementById("logoutButton")
-    ) {
-      const logoutButton = document.createElement("button");
+      authContainer.innerHTML = `
+        <div class="panel">
+          <p class="status">Login Successful</p>
 
-      logoutButton.id = "logoutButton";
-      logoutButton.textContent = "LOGOUT";
-      logoutButton.onclick = window.logoutUser;
+          <p>
+            <strong>Email:</strong>
+            ${escapeHTML(user.email || "Google User")}
+          </p>
 
-      topRight.appendChild(logoutButton);
+          <p>
+            <strong>Role:</strong>
+            ${role.toUpperCase()}
+          </p>
+
+          <button onclick="logoutUser()" class="danger">
+            LOGOUT
+          </button>
+        </div>
+      `;
+
     }
 
     console.log(
@@ -446,10 +522,14 @@ onAuthStateChanged(auth, async (user) => {
 
     console.error("Role check failed:", error);
 
+    window.currentUserRole = null;
+
+    showWebsite(false);
+
     showMessage(
-      "Account permission check failed. Please try again."
+      "Permission check failed: " + error.message
     );
 
-    await signOut(auth);
   }
+
 });
