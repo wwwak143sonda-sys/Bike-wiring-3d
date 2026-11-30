@@ -639,4 +639,28 @@ document.addEventListener("DOMContentLoaded", () => {
     showDashboard();
   }
 });
-      
+ 
+// ========================================
+// WEBSITE MANAGEMENT
+// ========================================
+
+window.openWebsiteManagement = function () {
+  const panel = document.getElementById("websiteManagementContent");
+
+  if (!panel) {
+    alert("Website Management section not found. Check index.html");
+    return;
+  }
+
+  panel.style.display = "block";
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
+window.closeWebsiteManagement = function () {
+  const panel = document.getElementById("websiteManagementContent");
+
+  if (panel) {
+    panel.style.display = "none";
+  }
+};
+
