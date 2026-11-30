@@ -587,13 +587,29 @@ footer {
   <pre id="diagResults">No codes scanned</pre>
 </section>
 
+
 <!-- ACCOUNT -->
 
 <section id="account">
   <h2>👤 Account</h2>
   <p>Login and Registration</p>
-  <div id="auth"></div>
+
+  <div id="auth">
+    <p id="accountStatus" class="status">
+      Checking account...
+    </p>
+
+    <button
+      type="button"
+      id="accountLogout"
+      class="danger"
+      onclick="logoutUser()"
+      style="display:none;">
+      LOGOUT
+    </button>
+  </div>
 </section>
+
 
 <!-- ADMIN -->
 
