@@ -2,252 +2,265 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080d18">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
 
-<title>REFITE BIKE | 3D Garage</title>
+  <title>REFITE BIKE | Smart Garage</title>
 
-<link rel="stylesheet" href="style.css">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-<style>
-#bluetoothPanel {
-  background: #111827;
-  color: white;
-  padding: 22px;
-  margin: 25px 0;
-  border-radius: 15px;
-  border: 1px solid #374151;
-  text-align: center;
-}
+    body {
+      margin: 0;
+      padding: 0;
+      background: #080e19;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+    }
 
-#bluetoothPanel button {
-  padding: 13px 20px;
-  margin: 7px;
-  border: none;
-  border-radius: 8px;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
+    header {
+      background: #101827;
+      padding: 18px;
+      text-align: center;
+      border-bottom: 2px solid #00c8ff;
+    }
 
-#btConnect {
-  background: #16a34a;
-}
+    header h1 {
+      margin: 0;
+      color: #00c8ff;
+      font-size: 27px;
+    }
 
-#btDisconnect {
-  background: #dc2626;
-}
+    header p {
+      margin: 7px 0 0;
+      color: #b7c4d8;
+    }
 
-#btStatus {
-  color: #22c55e;
-  font-weight: bold;
-}
-</style>
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      background: #111c2d;
+    }
+
+    nav a {
+      flex-shrink: 0;
+      color: white;
+      text-decoration: none;
+      background: #24344b;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    main {
+      padding: 14px;
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    section {
+      background: #101827;
+      border: 1px solid #293a52;
+      border-radius: 13px;
+      padding: 17px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      color: #00c8ff;
+      margin-top: 0;
+      font-size: 20px;
+    }
+
+    button {
+      background: #007da8;
+      color: white;
+      border: 0;
+      padding: 12px 15px;
+      border-radius: 8px;
+      margin: 5px 3px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .danger {
+      background: #b83242;
+    }
+
+    .status {
+      color: #a8dfff;
+      overflow-wrap: anywhere;
+    }
+
+    .data {
+      background: #07111f;
+      padding: 12px;
+      border-radius: 8px;
+      margin: 8px 0;
+    }
+
+    pre {
+      background: #07111f;
+      color: #a9f5c7;
+      padding: 12px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      min-height: 45px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #8da0b8;
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="app-shell">
+<header>
+  <h1>🏍️ REFITE BIKE</h1>
+  <p>Smart Motorcycle Garage & Diagnostic System</p>
+</header>
 
-  <aside class="sidebar" id="sidebar">
+<nav>
+  <a href="#home">Home</a>
+  <a href="#wiring">3D Wiring</a>
+  <a href="#bluetoothPanel">Bluetooth</a>
+  <a href="#wifiPanel">Wi-Fi</a>
+  <a href="#diagnosticPanel">Diagnostics</a>
+  <a href="#account">Account</a>
+</nav>
 
-    <div class="brand">
-      <div class="brand-icon">🏍️</div>
-      <div>
-        <h2>REFITE <span>BIKE</span></h2>
-        <small>3D GARAGE SYSTEM</small>
-      </div>
-    </div>
+<main>
 
-    <div class="side-label">WORKSPACE</div>
+  <section id="home">
+    <h2>🏍️ Welcome to REFITE BIKE</h2>
+    <p>Motorcycle Wiring, 3D Models and ECU Diagnostic Center.</p>
+  </section>
 
-    <button class="nav-btn active" onclick="showDashboard()">
-      🏠 Dashboard
+  <section id="wiring">
+    <h2>⚡ 3D Motorcycle Wiring System</h2>
+    <p>Interactive motorcycle wiring and 3D model.</p>
+
+    <!-- Existing 3D app.js can render here -->
+    <div id="content"></div>
+  </section>
+
+  <section id="bluetoothPanel">
+    <h2>🔵 Bluetooth ELM327</h2>
+    <p id="btStatus" class="status">Status: Disconnected</p>
+    <p id="btDevice">Device: Not Connected</p>
+
+    <button id="btConnect" onclick="connectBluetooth()">
+      SCAN & CONNECT
     </button>
 
-    <button class="nav-btn" onclick="showBikes()">
-      🏍 Bike Models
+    <button class="danger" onclick="disconnectBluetooth()">
+      DISCONNECT
+    </button>
+  </section>
+
+  <section id="wifiPanel">
+    <h2>📶 Wi-Fi ELM327</h2>
+    <p class="status" id="wifiStatus">
+      Status: Not Connected
+    </p>
+
+    <p>
+      Wi-Fi adapter connection requires a compatible local
+      TCP/WebSocket bridge.
+    </p>
+
+    <button onclick="alert('Wi-Fi adapter setup requires a compatible bridge.')">
+      WI-FI SETUP
+    </button>
+  </section>
+
+  <section id="diagnosticPanel">
+    <h2>🛠️ DIAGNOSTIC CENTER</h2>
+
+    <p id="diagStatus" class="status">
+      Scanner: Disconnected
+    </p>
+
+    <h3>OBD2 CONNECTION</h3>
+
+    <button onclick="connectDiagnosticBluetooth()">
+      Bluetooth Connect
     </button>
 
-    <button class="nav-btn" onclick="showParts()">
-      ⚙ Parts Library
+    <button onclick="connectDiagnosticWifi()">
+      Wi-Fi Connect
     </button>
 
-    <button class="nav-btn" onclick="showAdmin()">
-      ▣ Admin Panel
+    <button class="danger" onclick="disconnectDiagnostic()">
+      Disconnect
     </button>
 
-    <div class="side-bottom">
-      <div class="status-card">
-        <span class="status-dot"></span>
-        SYSTEM ONLINE
-        <small>3D ENGINE READY</small>
-      </div>
+    <hr>
 
-      <p>REFITE BIKE</p>
-      <small>Version 2.1</small>
-    </div>
+    <h3>FAULT CODE SCANNER</h3>
 
-  </aside>
+    <button onclick="sendOBDCommand('03')">
+      READ DTC
+    </button>
 
-  <div class="main-area">
+    <button onclick="sendOBDCommand('07')">
+      PENDING DTC
+    </button>
 
-    <header class="topbar">
+    <button onclick="sendOBDCommand('0A')">
+      PERMANENT DTC
+    </button>
 
-      <div class="top-left">
-        <button class="menu-btn" onclick="toggleMenu()">☰</button>
+    <button class="danger" onclick="clearDiagnosticCodes()">
+      CLEAR DTC
+    </button>
 
-        <div>
-          <div class="top-title">REFITE BIKE GARAGE</div>
-          <small>Explore • Learn • Diagnose</small>
-        </div>
-      </div>
+    <h3>LIVE DATA</h3>
 
-      <div class="top-right">
-        <div class="online-label">
-          <span class="status-dot"></span> ONLINE
-        </div>
-        <div class="profile">A</div>
-      </div>
+    <div class="data" id="diagRPM">RPM: --</div>
+    <div class="data" id="diagTemp">Temperature: --</div>
+    <div class="data" id="diagVoltage">Voltage: --</div>
 
-    </header>
+    <h3>FAULT CODE RESULTS</h3>
+    <pre id="diagResults">No codes scanned</pre>
+  </section>
 
-    <main class="page-content">
+  <section id="account">
+    <h2>👤 Account / Admin</h2>
+    <p>Existing authentication system.</p>
+    <div id="auth"></div>
+  </section>
 
-      <div class="welcome-row">
-        <div>
-          <div class="eyebrow">WELCOME TO YOUR WORKSHOP</div>
-          <h1>Explore Your <span>Machine.</span></h1>
-          <p>Interactive motorcycle electrical learning platform.</p>
-        </div>
+</main>
 
-        <div class="date-tag">⚡ 3D EXPERIENCE</div>
-      </div>
+<footer>
+  REFITE BIKE © 2026
+  <p>Smart Motorcycle Garage</p>
+</footer>
 
-      <section class="search-panel">
-        <span>⌕</span>
-
-        <input
-          id="search"
-          type="search"
-          placeholder="Search Battery, ECU, Fuse, Sensor..."
-          oninput="searchParts()">
-
-        <small>SEARCH PARTS</small>
-      </section>
-
-      <!-- BLUETOOTH PANEL -->
-
-      <section id="bluetoothPanel">
-
-        <h2>🔵 REFITE BIKE BLUETOOTH</h2>
-
-        <p id="btStatus">Status: Disconnected</p>
-
-        <p id="btDevice">Device: Not Connected</p>
-
-        <button id="btConnect" onclick="connectBluetooth()">
-          SCAN & CONNECT
-        </button>
-
-        <button id="btDisconnect" onclick="disconnectBluetooth()">
-          DISCONNECT
-        </button>
-
-      </section>
-
-      <div id="content"></div>
-
-      <footer class="footer">
-        <span>REFITE BIKE © 2026</span>
-        <span>BUILT FOR MOTORCYCLE LEARNING</span>
-      </footer>
-
-    </main>
-  </div>
-</div>
-
-<!-- THREE JS -->
-
+<!-- Three.js -->
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 
-<!-- APP JS -->
-
+<!-- Existing main bike system -->
 <script src="./app.js"></script>
 
-<!-- BLUETOOTH -->
+<!-- Diagnostic system -->
+<script src="./diagnostic.js"></script>
 
-<script>
-let bluetoothDevice = null;
-let bluetoothServer = null;
-
-async function connectBluetooth() {
-
-  const status = document.getElementById("btStatus");
-  const deviceName = document.getElementById("btDevice");
-
-  if (!navigator.bluetooth) {
-    status.textContent = "Bluetooth not supported. Open Android Chrome.";
-    return;
-  }
-
-  if (!window.isSecureContext) {
-    status.textContent = "Please open HTTPS website.";
-    return;
-  }
-
-  try {
-
-    status.textContent = "Searching Bluetooth devices...";
-
-    bluetoothDevice = await navigator.bluetooth.requestDevice({
-      acceptAllDevices: true
-    });
-
-    deviceName.textContent =
-      "Device: " + (bluetoothDevice.name || "Unknown Device");
-
-    status.textContent = "Connecting...";
-
-    bluetoothDevice.addEventListener(
-      "gattserverdisconnected",
-      () => {
-        bluetoothServer = null;
-        status.textContent = "Status: Disconnected";
-      }
-    );
-
-    bluetoothServer = await bluetoothDevice.gatt.connect();
-
-    status.textContent = "Status: Connected ✅";
-
-    deviceName.textContent =
-      "Device: " + (bluetoothDevice.name || "Unknown Device");
-
-  } catch (error) {
-
-    status.textContent = "Error: " + error.message;
-
-  }
-}
-
-function disconnectBluetooth() {
-
-  if (bluetoothDevice && bluetoothDevice.gatt.connected) {
-    bluetoothDevice.gatt.disconnect();
-  }
-
-  bluetoothServer = null;
-
-  document.getElementById("btStatus").textContent =
-    "Status: Disconnected";
-
-  document.getElementById("btDevice").textContent =
-    "Device: Not Connected";
-}
-</script>
-
+<!-- Existing login and authentication -->
 <script type="module" src="./auth.js"></script>
 
 </body>
