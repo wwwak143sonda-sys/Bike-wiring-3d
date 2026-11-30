@@ -251,42 +251,35 @@
     <div id="auth"></div>
   </section>
 
-  <!-- ADMIN PANEL -->
+  
+<!-- ADMIN PANEL -->
+<section id="adminPanel">
+  <h2>🔐 REFITE BIKE ADMIN PANEL</h2>
 
-  <section id="adminPanel">
-    <h2>🔐 REFITE BIKE ADMIN PANEL</h2>
-
-    <div class="panel">
-      <h3>Admin Dashboard</h3>
-      <p class="status">
-        Welcome to REFITE BIKE Administration.
-      </p>
-
-      <div id="adminContent">
-        <p>Admin authentication will be connected here.</p>
-      </div>
+  <div class="panel">
+    <h3>Admin Dashboard</h3>
+    <p class="status">Welcome to REFITE BIKE Administration.</p>
+    <div id="adminContent">
+      <p>Admin authentication will be connected here.</p>
     </div>
+  </div>
 
-    <div class="panel">
-      <h3>⚙️ Website Management</h3>
-      <p>Manage website settings and users.</p>
-      <p class="status">
-        Admin access control will be activated after authentication integration.
-      </p>
-    </div>
-  </section>
+  <div class="panel">
+    <h3>⚙️ Website Management</h3>
+    <p>Manage website settings and users.</p>
 
-</main>
+    <button type="button" onclick="openWebsiteManagement()">
+      Open Website Management
+    </button>
+  </div>
 
-<footer>
-  REFITE BIKE © 2026
-  <p>Smart Motorcycle Garage</p>
-</footer>
+  <div id="websiteManagementContent" class="panel" style="display:none;">
+    <h3>⚙️ Website Management Settings</h3>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="./app.js"></script>
-<script src="./diagnostic.js"></script>
-<script type="module" src="./auth.js"></script>
+    <p>REFITE BIKE Website Control</p>
 
-</body>
-</html>
+    <button type="button" onclick="closeWebsiteManagement()">
+      Close Management
+    </button>
+  </div>
+</section>
