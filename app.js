@@ -910,3 +910,16 @@ function zoomBike(direction) {
 document.addEventListener("DOMContentLoaded", () => {
   showDashboard();
 });
+// ZOOM BIKE
+
+function zoomBike(amount) {
+  if (!bikeCamera) return;
+
+  bikeCamera.position.multiplyScalar(amount);
+}
+
+// START APPLICATION
+
+document.addEventListener("DOMContentLoaded", () => {
+  showDashboard();
+});
