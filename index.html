@@ -1,173 +1,405 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
-  <title>REFITE BIKE | Smart Garage</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07152c">
 
-  <style>
-    * { box-sizing: border-box; }
+<title>REFITE BIKE | Smart Garage</title>
 
-    body {
-      margin: 0;
-      background: #080e19;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    header {
-      background: #101827;
-      padding: 18px;
-      text-align: center;
-      border-bottom: 2px solid #00c8ff;
-    }
+html {
+  scroll-behavior: smooth;
+}
 
-    header h1 {
-      margin: 0;
-      color: #00c8ff;
-      font-size: 27px;
-    }
+body {
+  margin: 0;
+  background: #050b16;
+  color: white;
+  font-family: Arial, sans-serif;
+}
 
-    header p { color: #b7c4d8; }
+header {
+  text-align: center;
+  padding: 20px 12px;
+  background: linear-gradient(120deg,#07152c,#10294b,#07152c);
+  border-bottom: 1px solid #00c8ff;
+  box-shadow: 0 0 20px rgba(0,200,255,.2);
+}
 
-    nav {
-      display: flex;
-      gap: 8px;
-      padding: 12px;
-      overflow-x: auto;
-      background: #111c2d;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
+header h1 {
+  margin: 0;
+  color: #00c8ff;
+  font-size: 29px;
+  text-shadow: 0 0 15px #008cff;
+}
 
-    nav a {
-      flex-shrink: 0;
-      color: white;
-      text-decoration: none;
-      background: #24344b;
-      padding: 11px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-    }
+header p {
+  color: #b5cce8;
+  font-size: 13px;
+}
 
-    nav a:active { background: #007da8; }
+nav {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  overflow-x: auto;
+  background: #09172b;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid #12385c;
+}
 
-    main {
-      padding: 14px;
-      max-width: 1100px;
-      margin: auto;
-    }
+nav a {
+  flex-shrink: 0;
+  color: white;
+  text-decoration: none;
+  background: #142c49;
+  border: 1px solid #14517d;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
 
-    section {
-      background: #101827;
-      border: 1px solid #293a52;
-      border-radius: 13px;
-      padding: 17px;
-      margin-bottom: 18px;
-      scroll-margin-top: 75px;
-    }
+nav a:active {
+  background: #007da8;
+}
 
-    h2 { color: #00c8ff; }
+main {
+  padding: 14px;
+  max-width: 1150px;
+  margin: auto;
+}
 
-    button {
-      background: #007da8;
-      color: white;
-      border: 0;
-      padding: 12px 15px;
-      border-radius: 8px;
-      margin: 5px 3px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+section {
+  background: #101d30;
+  border: 1px solid #203c5c;
+  border-radius: 14px;
+  padding: 17px;
+  margin-bottom: 20px;
+  scroll-margin-top: 80px;
+}
 
-    button:active { transform: scale(.97); }
+h2 {
+  color: #00c8ff;
+}
 
-    .danger { background: #b83242; }
+button {
+  background: linear-gradient(120deg,#007da8,#0059b8);
+  color: white;
+  border: 1px solid #00bfff;
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin: 5px 3px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0,160,255,.2);
+}
 
-    .status {
-      color: #a8dfff;
-      overflow-wrap: anywhere;
-    }
+button:active {
+  transform: scale(.97);
+}
 
-    .data {
-      background: #07111f;
-      padding: 12px;
-      border-radius: 8px;
-      margin: 8px 0;
-    }
+.danger {
+  background: #a92139;
+  border-color: #ff536b;
+}
 
-    pre {
-      background: #07111f;
-      color: #a9f5c7;
-      padding: 12px;
-      border-radius: 8px;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      min-height: 45px;
-    }
+.status {
+  color: #a8dfff;
+  overflow-wrap: anywhere;
+}
 
-    .panel {
-      background: #14243a;
-      border: 1px solid #29415d;
-      border-radius: 10px;
-      padding: 14px;
-      margin: 12px 0;
-    }
+.data {
+  background: #07111f;
+  padding: 12px;
+  border: 1px solid #183653;
+  border-radius: 8px;
+  margin: 8px 0;
+}
 
-    .bike-grid, .parts-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-    }
+pre {
+  background: #07111f;
+  color: #a9f5c7;
+  padding: 12px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 45px;
+}
 
-    .bike-card, .part-card {
-      background: #14243a;
-      border: 1px solid #29415d;
-      padding: 14px;
-      border-radius: 12px;
-      text-align: center;
-      min-width: 0;
-    }
+.panel {
+  background: #14243a;
+  border: 1px solid #29415d;
+  border-radius: 10px;
+  padding: 14px;
+  margin: 12px 0;
+}
 
-    .bike-card h3, .part-card h3 {
-      font-size: 15px;
-      overflow-wrap: anywhere;
-    }
+.bike-grid, .parts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(145px,1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
 
-    .bike-icon, .part-icon { font-size: 35px; }
+.bike-card, .part-card {
+  background: #14243a;
+  border: 1px solid #29415d;
+  padding: 14px;
+  border-radius: 12px;
+  text-align: center;
+  min-width: 0;
+}
 
-    #bike3d canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+.bike-card h3, .part-card h3 {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
 
-    footer {
-      text-align: center;
-      padding: 20px;
-      color: #8da0b8;
-    }
-  </style>
+.bike-icon, .part-icon {
+  font-size: 35px;
+}
+
+#bike3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* PREMIUM HOME PAGE */
+
+.home-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg,#06142a,#0a2342,#030914);
+  border: 1px solid #008dff;
+  box-shadow: 0 0 25px rgba(0,150,255,.18);
+  padding: 25px 18px;
+}
+
+.home-hero::before {
+  content: "";
+  position: absolute;
+  width: 250px;
+  height: 250px;
+  right: -80px;
+  top: 20px;
+  background: #007bff;
+  filter: blur(110px);
+  opacity: .3;
+  pointer-events: none;
+}
+
+.hero-content, .hero-bike,
+.quick-title, .quick-grid {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-tag {
+  display: inline-block;
+  color: #00d5ff;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.hero-content h2 {
+  font-size: clamp(32px,7vw,55px);
+  line-height: 1.15;
+  color: white;
+  margin: 20px 0 12px;
+}
+
+.hero-content h2 span {
+  color: #00c8ff;
+  text-shadow: 0 0 18px #008cff;
+}
+
+.hero-content p {
+  color: #b6cce8;
+  line-height: 1.7;
+  max-width: 520px;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.hero-buttons button {
+  margin: 0;
+}
+
+.hero-outline {
+  background: transparent;
+  border: 1px solid #00c8ff;
+}
+
+.hero-bike {
+  text-align: center;
+  padding: 30px 0;
+}
+
+.bike-circle {
+  width: 160px;
+  height: 160px;
+  margin: auto;
+  border: 2px solid #00c8ff;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 88px;
+  background: radial-gradient(circle,#16436d,#07152c);
+  box-shadow: 0 0 25px #007dff,
+              inset 0 0 25px rgba(0,200,255,.25);
+  animation: bikeGlow 3s infinite alternate;
+}
+
+@keyframes bikeGlow {
+  from {
+    box-shadow: 0 0 12px #007dff;
+  }
+  to {
+    box-shadow: 0 0 35px #00c8ff;
+  }
+}
+
+.bike-light {
+  width: 120px;
+  height: 3px;
+  margin: 17px auto;
+  background: #00d5ff;
+  box-shadow: 0 0 15px #00d5ff;
+}
+
+.hero-bike h3 {
+  color: #00c8ff;
+  letter-spacing: 2px;
+  font-size: 14px;
+}
+
+.hero-bike p {
+  color: #8ca9c9;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.quick-title {
+  font-size: 21px;
+  margin-top: 20px;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+}
+
+.quick-card {
+  display: block;
+  text-decoration: none;
+  color: white;
+  background: linear-gradient(145deg,#142d4d,#09172b);
+  border: 1px solid #087dca;
+  border-radius: 13px;
+  padding: 18px 10px;
+  text-align: center;
+  transition: .25s;
+}
+
+.quick-card:active {
+  transform: scale(.96);
+  box-shadow: 0 0 18px #008cff;
+}
+
+.quick-card span {
+  font-size: 31px;
+}
+
+.quick-card h3 {
+  color: #00c8ff;
+  font-size: 14px;
+}
+
+.quick-card p {
+  color: #a9bfd9;
+  font-size: 11px;
+}
+
+.feature-strip {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.feature-box {
+  text-align: center;
+  padding: 14px 8px;
+  background: #0b1b31;
+  border: 1px solid #16476d;
+  border-radius: 10px;
+}
+
+.feature-box strong {
+  display: block;
+  color: #00d5ff;
+  font-size: 18px;
+}
+
+.feature-box span {
+  color: #9ab4d0;
+  font-size: 11px;
+}
+
+footer {
+  text-align: center;
+  padding: 22px;
+  color: #8da0b8;
+  border-top: 1px solid #153656;
+  background: #07111f;
+}
+
+@media (min-width:700px) {
+  .home-hero {
+    padding: 35px;
+  }
+
+  .hero-bike {
+    padding: 40px;
+  }
+
+  .quick-grid {
+    grid-template-columns: repeat(4,1fr);
+  }
+
+  .feature-strip {
+    grid-template-columns: repeat(4,1fr);
+  }
+}
+</style>
 </head>
 
 <body>
 
 <header>
   <h1>🏍️ REFITE BIKE</h1>
-  <p>Smart Motorcycle Garage & Diagnostic System</p>
+  <p>SMART MOTORCYCLE GARAGE & DIAGNOSTIC SYSTEM</p>
 </header>
 
 <nav>
-  <a href="#wiring"
-     onclick="showDashboard();">Home</a>
-
-  <a href="#wiring"
-     onclick="showBikes();">3D Wiring</a>
-
+  <a href="#home">Home</a>
+  <a href="#wiring" onclick="showBikes();">3D Wiring</a>
   <a href="#bluetoothPanel">Bluetooth</a>
   <a href="#wifiPanel">Wi-Fi</a>
   <a href="#diagnosticPanel">Diagnostics</a>
@@ -177,88 +409,203 @@
 
 <main>
 
-  <section id="home">
-    <h2>🏍️ Welcome to REFITE BIKE</h2>
-    <p>Motorcycle Wiring, 3D Models and ECU Diagnostic Center.</p>
+<!-- PREMIUM HOME -->
 
-    <button onclick="showDashboard(); document.getElementById('wiring').scrollIntoView({behavior:'smooth'});">
-      OPEN 3D DASHBOARD
-    </button>
+<section id="home" class="home-hero">
 
-    <button onclick="showBikes(); document.getElementById('wiring').scrollIntoView({behavior:'smooth'});">
-      SELECT MOTORCYCLE
-    </button>
-  </section>
+  <div class="hero-content">
+    <span class="hero-tag">
+      ⚡ NEXT GENERATION MOTORCYCLE GARAGE
+    </span>
 
-  <section id="wiring">
-    <h2>⚡ 3D Motorcycle Wiring System</h2>
-    <p>Interactive motorcycle wiring and 3D model.</p>
-    <div id="content"></div>
-  </section>
+    <h2>
+      WELCOME TO<br>
+      <span>REFITE BIKE</span>
+    </h2>
 
-  <section id="bluetoothPanel">
-    <h2>🔵 Bluetooth ELM327</h2>
-    <p id="btStatus" class="status">Status: Disconnected</p>
-    <p id="btDevice">Device: Not Connected</p>
+    <p>
+      Your Smart Motorcycle Garage.
+      Explore 3D Wiring, ECU Diagnostics,
+      Bluetooth and Advanced Bike Technology.
+    </p>
 
-    <button onclick="connectBluetooth()">SCAN & CONNECT</button>
-    <button class="danger" onclick="disconnectBluetooth()">DISCONNECT</button>
-  </section>
+    <div class="hero-buttons">
+      <button onclick="showDashboard(); document.getElementById('wiring').scrollIntoView({behavior:'smooth'});">
+        ⚡ OPEN 3D DASHBOARD
+      </button>
 
-  <section id="wifiPanel">
-    <h2>📶 Wi-Fi ELM327</h2>
-    <p class="status" id="wifiStatus">Status: Not Connected</p>
-    <p>Wi-Fi adapter connection requires a compatible local TCP/WebSocket bridge.</p>
+      <button class="hero-outline" onclick="showBikes(); document.getElementById('wiring').scrollIntoView({behavior:'smooth'});">
+        🏍️ SELECT MOTORCYCLE
+      </button>
+    </div>
+  </div>
 
-    <button onclick="alert('Wi-Fi adapter setup requires a compatible bridge.')">
-      WI-FI SETUP
-    </button>
-  </section>
+  <div class="hero-bike">
+    <div class="bike-circle">🏍️</div>
+    <div class="bike-light"></div>
+    <h3>SMART GARAGE SYSTEM</h3>
+    <p>POWERED BY REFITE BIKE</p>
+  </div>
 
-  <section id="diagnosticPanel">
-    <h2>🛠️ DIAGNOSTIC CENTER</h2>
+  <h2 class="quick-title">QUICK ACCESS</h2>
 
-    <p id="diagStatus" class="status">Scanner: Disconnected</p>
+  <div class="quick-grid">
 
-    <h3>OBD2 CONNECTION</h3>
+    <a href="#wiring" class="quick-card" onclick="showBikes();">
+      <span>⚡</span>
+      <h3>3D WIRING</h3>
+      <p>Interactive Wiring System</p>
+    </a>
 
-    <button onclick="connectDiagnosticBluetooth()">Bluetooth Connect</button>
-    <button onclick="connectDiagnosticWifi()">Wi-Fi Connect</button>
-    <button class="danger" onclick="disconnectDiagnostic()">Disconnect</button>
+    <a href="#diagnosticPanel" class="quick-card">
+      <span>🛠️</span>
+      <h3>DIAGNOSTICS</h3>
+      <p>ECU Fault Code Scanner</p>
+    </a>
 
-    <hr>
+    <a href="#bluetoothPanel" class="quick-card">
+      <span>🔵</span>
+      <h3>BLUETOOTH</h3>
+      <p>ELM327 Connection</p>
+    </a>
 
-    <h3>FAULT CODE SCANNER</h3>
+    <a href="#wifiPanel" class="quick-card">
+      <span>📶</span>
+      <h3>WI-FI SCANNER</h3>
+      <p>Wireless Adapter</p>
+    </a>
 
-    <button onclick="sendOBDCommand('03')">READ DTC</button>
-    <button onclick="sendOBDCommand('07')">PENDING DTC</button>
-    <button onclick="sendOBDCommand('0A')">PERMANENT DTC</button>
-    <button class="danger" onclick="clearDiagnosticCodes()">CLEAR DTC</button>
+  </div>
 
-    <h3>LIVE DATA</h3>
+  <div class="feature-strip">
+    <div class="feature-box">
+      <strong>3D</strong>
+      <span>WIRING SYSTEM</span>
+    </div>
+    <div class="feature-box">
+      <strong>ECU</strong>
+      <span>DIAGNOSTICS</span>
+    </div>
+    <div class="feature-box">
+      <strong>BT</strong>
+      <span>WIRELESS CONNECT</span>
+    </div>
+    <div class="feature-box">
+      <strong>OBD2</strong>
+      <span>FAULT SCANNER</span>
+    </div>
+  </div>
 
-    <div class="data" id="diagRPM">RPM: --</div>
-    <div class="data" id="diagTemp">Temperature: --</div>
-    <div class="data" id="diagVoltage">Voltage: --</div>
+</section>
 
-    <h3>FAULT CODE RESULTS</h3>
-    <pre id="diagResults">No codes scanned</pre>
-  </section>
+<!-- 3D WIRING -->
 
-  <section id="account">
-    <h2>👤 Account</h2>
-    <p>Login and Registration</p>
-    <div id="auth"></div>
-  </section>
+<section id="wiring">
+  <h2>⚡ 3D Motorcycle Wiring System</h2>
+  <p>Interactive motorcycle wiring and 3D model.</p>
+  <div id="content"></div>
+</section>
 
-  
-<!-- ADMIN PANEL -->
+<!-- BLUETOOTH -->
+
+<section id="bluetoothPanel">
+  <h2>🔵 Bluetooth ELM327</h2>
+
+  <p id="btStatus" class="status">
+    Status: Disconnected
+  </p>
+
+  <p id="btDevice">Device: Not Connected</p>
+
+  <button onclick="connectBluetooth()">
+    SCAN & CONNECT
+  </button>
+
+  <button class="danger" onclick="disconnectBluetooth()">
+    DISCONNECT
+  </button>
+</section>
+
+<!-- WIFI -->
+
+<section id="wifiPanel">
+  <h2>📶 Wi-Fi ELM327</h2>
+
+  <p class="status" id="wifiStatus">
+    Status: Not Connected
+  </p>
+
+  <p>
+    Wi-Fi adapter connection requires a compatible local TCP/WebSocket bridge.
+  </p>
+
+  <button onclick="alert('Wi-Fi adapter setup requires a compatible bridge.')">
+    WI-FI SETUP
+  </button>
+</section>
+
+<!-- DIAGNOSTICS -->
+
+<section id="diagnosticPanel">
+  <h2>🛠️ DIAGNOSTIC CENTER</h2>
+
+  <p id="diagStatus" class="status">
+    Scanner: Disconnected
+  </p>
+
+  <h3>OBD2 CONNECTION</h3>
+
+  <button onclick="connectDiagnosticBluetooth()">
+    Bluetooth Connect
+  </button>
+
+  <button onclick="connectDiagnosticWifi()">
+    Wi-Fi Connect
+  </button>
+
+  <button class="danger" onclick="disconnectDiagnostic()">
+    Disconnect
+  </button>
+
+  <hr>
+
+  <h3>FAULT CODE SCANNER</h3>
+
+  <button onclick="sendOBDCommand('03')">READ DTC</button>
+  <button onclick="sendOBDCommand('07')">PENDING DTC</button>
+  <button onclick="sendOBDCommand('0A')">PERMANENT DTC</button>
+  <button class="danger" onclick="clearDiagnosticCodes()">CLEAR DTC</button>
+
+  <h3>LIVE DATA</h3>
+
+  <div class="data" id="diagRPM">RPM: --</div>
+  <div class="data" id="diagTemp">Temperature: --</div>
+  <div class="data" id="diagVoltage">Voltage: --</div>
+
+  <h3>FAULT CODE RESULTS</h3>
+
+  <pre id="diagResults">No codes scanned</pre>
+</section>
+
+<!-- ACCOUNT -->
+
+<section id="account">
+  <h2>👤 Account</h2>
+  <p>Login and Registration</p>
+  <div id="auth"></div>
+</section>
+
+<!-- ADMIN -->
+
 <section id="adminPanel">
   <h2>🔐 REFITE BIKE ADMIN PANEL</h2>
 
   <div class="panel">
     <h3>Admin Dashboard</h3>
-    <p class="status">Welcome to REFITE BIKE Administration.</p>
+    <p class="status">
+      Welcome to REFITE BIKE Administration.
+    </p>
+
     <div id="adminContent">
       <p>Admin authentication will be connected here.</p>
     </div>
@@ -275,7 +622,6 @@
 
   <div id="websiteManagementContent" class="panel" style="display:none;">
     <h3>⚙️ Website Management Settings</h3>
-
     <p>REFITE BIKE Website Control</p>
 
     <button type="button" onclick="closeWebsiteManagement()">
@@ -283,12 +629,15 @@
     </button>
   </div>
 </section>
+
 </main>
 
 <footer>
   REFITE BIKE © 2026
-  <p>Smart Motorcycle Garage</p>
+  <p>SMART MOTORCYCLE GARAGE</p>
 </footer>
+
+<!-- EXISTING SCRIPTS - KEEP THESE FILES -->
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="./app.js"></script>
