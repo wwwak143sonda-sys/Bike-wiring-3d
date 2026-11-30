@@ -325,7 +325,20 @@ document.body.appendChild(loginPage);
 // ==========================================
 
 function showWebsite(isLoggedIn) {
-  const page = document.getElementById("refiteLoginPage");
+ function updateAccountUI(user) {
+  const status = document.getElementById("accountStatus");
+  const logoutButton = document.getElementById("accountLogout");
+
+  if (!status || !logoutButton) return;
+
+  if (user) {
+    status.textContent = "Login Successful: " + (user.email || "");
+    logoutButton.style.display = "inline-block";
+  } else {
+    status.textContent = "You are logged out.";
+    logoutButton.style.display = "none";
+  }
+ } const page = document.getElementById("refiteLoginPage");
 
   if (!page) return;
 
