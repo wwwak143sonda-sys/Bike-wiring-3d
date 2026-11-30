@@ -1,7 +1,7 @@
 
 "use strict";
 
-// BIKE WIRING 3D - PREMIUM GARAGE V2
+// BIKE WIRING 3D - COMPLETE GARAGE
 
 const bikes = [
   "TVS Apache RTR 160 2V",
@@ -14,10 +14,10 @@ const bikes = [
 
 const parts = [
   ["Battery", "Stores electrical energy", "🔋"],
-  ["Main Fuse", "Protects the main electrical circuit", "⚡"],
-  ["ECU", "Controls engine management functions", "🧠"],
-  ["Ignition Coil", "Produces high voltage for spark", "🔥"],
-  ["Fuel Injector", "Supplies fuel to the engine", "⛽"],
+  ["Main Fuse", "Protects electrical circuits", "⚡"],
+  ["ECU", "Controls engine management", "🧠"],
+  ["Ignition Coil", "Produces high voltage spark", "🔥"],
+  ["Fuel Injector", "Supplies fuel to engine", "⛽"],
   ["Crankshaft Sensor", "Detects crankshaft position", "🎯"],
   ["Regulator Rectifier", "Regulates charging voltage", "🔌"],
   ["Starter Relay", "Controls starter motor power", "⚙️"],
@@ -28,57 +28,52 @@ const parts = [
 ];
 
 let currentBikeIndex = 2;
-
-// 3D VARIABLES
-
-let bikeCamera = null;
 let bikeScene = null;
+let bikeCamera = null;
 let bikeRenderer = null;
 let bikeGroup = null;
-let bikeResizeObserver = null;
 let bikeWiringGroup = null;
 let bikeWiringDots = [];
+let animationId = null;
+let resizeHandler = null;
 let wiringVisible = false;
-
-// BASIC HELPERS
 
 function getContent() {
   return document.getElementById("content");
 }
 
 function setActiveNav(index) {
-  document.querySelectorAll(".nav-btn").forEach((button, i) => {
-    button.classList.toggle("active", i === index);
+  document.querySelectorAll(".nav-btn").forEach((btn, i) => {
+    btn.classList.toggle("active", i === index);
   });
 }
 
-function toggleMenu() {
-  document.getElementById("sidebar").classList.toggle("open");
+function closeMenu() {
+  document.getElementById("sidebar")?.classList.remove("open");
 }
 
-function closeMenu() {
-  document.getElementById("sidebar").classList.remove("open");
+function toggleMenu() {
+  document.getElementById("sidebar")?.classList.toggle("open");
 }
 
 function cleanup3D() {
-  if (bikeResizeObserver) {
-    bikeResizeObserver.disconnect();
-    bikeResizeObserver = null;
+  if (animationId !== null) {
+    cancelAnimationFrame(animationId);
+    animationId = null;
+  }
+
+  if (resizeHandler) {
+    window.removeEventListener("resize", resizeHandler);
+    resizeHandler = null;
   }
 
   if (bikeRenderer) {
-    bikeRenderer.setAnimationLoop(null);
     bikeRenderer.dispose();
-
-    if (bikeRenderer.domElement.parentNode) {
-      bikeRenderer.domElement.parentNode.removeChild(
-        bikeRenderer.domElement
-      );
-    }
+    bikeRenderer.domElement.remove();
   }
 
-  bikeCamera = null;
   bikeScene = null;
+  bikeCamera = null;
   bikeRenderer = null;
   bikeGroup = null;
   bikeWiringGroup = null;
@@ -86,12 +81,12 @@ function cleanup3D() {
   wiringVisible = false;
 }
 
-// DASHBOARD
-
 function showDashboard() {
   cleanup3D();
   closeMenu();
   setActiveNav(0);
+
+  document.getElementById("search").value = "";
 
   getContent().innerHTML = `
     <div class="stats-grid">
@@ -129,12 +124,15 @@ function showDashboard() {
       <div id="bike3d"></div>
 
       <div class="controls">
-        <button class="action-btn"
-          onclick="show3DBike(2)">OPEN 3D EXPLORER</button>
-        <button class="action-btn secondary"
-          onclick="showDiagram(2)">⚡ WIRING DIAGRAM</button>
-        <button class="action-btn secondary"
-          onclick="showBikes()">SELECT BIKE</button>
+        <button class="action-btn" onclick="show3DBike(2)">
+          OPEN 3D EXPLORER
+        </button>
+        <button class="action-btn secondary" onclick="showDiagram(2)">
+          ⚡ WIRING DIAGRAM
+        </button>
+        <button class="action-btn secondary" onclick="showBikes()">
+          SELECT BIKE
+        </button>
       </div>
 
       <div class="legend">
@@ -152,21 +150,19 @@ function showDashboard() {
       <div class="bike-card">
         <div class="bike-icon">🏍️</div>
         <h3>Bike Models</h3>
-        <p>Explore available motorcycles.</p>
+        <p>Explore motorcycles.</p>
         <button class="action-btn" onclick="showBikes()">EXPLORE</button>
       </div>
-
       <div class="bike-card">
         <div class="bike-icon">⚡</div>
         <h3>Wiring System</h3>
-        <p>Study electrical circuit layouts.</p>
+        <p>Study electrical circuits.</p>
         <button class="action-btn" onclick="showDiagram(2)">OPEN</button>
       </div>
-
       <div class="bike-card">
         <div class="bike-icon">⚙️</div>
         <h3>Parts Library</h3>
-        <p>Learn motorcycle components.</p>
+        <p>Learn components.</p>
         <button class="action-btn" onclick="showParts()">EXPLORE</button>
       </div>
     </div>
@@ -174,7 +170,6 @@ function showDashboard() {
 
   createApache3D();
 }
-
 // BIKE MODELS
 
 function showBikes() {
@@ -185,12 +180,12 @@ function showBikes() {
   getContent().innerHTML = `
     <div class="panel">
       <h2>🏍 MOTORCYCLE GARAGE</h2>
-      <p>Select a motorcycle to explore its 3D model and wiring section.</p>
+      <p>Select a motorcycle to explore.</p>
     </div>
 
     <div class="section-heading">
       <h2>AVAILABLE MODELS</h2>
-      <span>${bikes.length} MODELS</span>
+      <span>06 MODELS</span>
     </div>
 
     <div class="bike-grid">
@@ -199,10 +194,12 @@ function showBikes() {
           <div class="bike-icon">🏍️</div>
           <h3>${bike}</h3>
           <p>Motorcycle electrical learning</p>
-          <button class="action-btn"
-            onclick="show3DBike(${i})">3D MODEL</button>
-          <button class="action-btn secondary"
-            onclick="showDiagram(${i})">⚡ WIRING</button>
+          <button class="action-btn" onclick="show3DBike(${i})">
+            3D MODEL
+          </button>
+          <button class="action-btn secondary" onclick="showDiagram(${i})">
+            ⚡ WIRING
+          </button>
         </div>
       `).join("")}
     </div>
@@ -215,16 +212,17 @@ function showParts() {
   cleanup3D();
   closeMenu();
   setActiveNav(2);
+  document.getElementById("search").value = "";
 
   getContent().innerHTML = `
     <div class="panel">
       <h2>⚙ ELECTRICAL PARTS LIBRARY</h2>
-      <p>Learn the purpose of important motorcycle electrical components.</p>
+      <p>Learn motorcycle electrical components.</p>
     </div>
 
     <div class="section-heading">
       <h2>COMPONENT DATABASE</h2>
-      <span>${parts.length} COMPONENTS</span>
+      <span>12 COMPONENTS</span>
     </div>
 
     <div class="parts-grid">
@@ -242,8 +240,7 @@ function showParts() {
 // SEARCH
 
 function searchParts() {
-  const input = document.getElementById("search");
-  const value = input.value.trim().toLowerCase();
+  const value = document.getElementById("search").value.trim().toLowerCase();
 
   if (!value) {
     showDashboard();
@@ -261,7 +258,7 @@ function searchParts() {
   getContent().innerHTML = `
     <div class="panel">
       <h2>⌕ SEARCH RESULTS</h2>
-      <p>Searching electrical components for: ${escapeHTML(value)}</p>
+      <p>Searching: ${escapeHTML(value)}</p>
     </div>
 
     ${results.length ? `
@@ -275,22 +272,22 @@ function searchParts() {
         `).join("")}
       </div>
     ` : `
-      <div class="panel empty-state">
+      <div class="panel">
         <h2>NO COMPONENT FOUND</h2>
-        <p>Try Battery, ECU, Fuse, Sensor or Headlight.</p>
+        <p>Try Battery, ECU, Fuse or Sensor.</p>
       </div>
     `}
   `;
 }
 
 function escapeHTML(value) {
-  return value.replace(/[&<>"']/g, char => ({
+  return String(value).replace(/[&<>"']/g, c => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-  })[char]);
+  })[c]);
 }
 
 // ADMIN PANEL
@@ -323,10 +320,7 @@ function showAdmin() {
 
     <div class="panel">
       <h2>ADMIN FEATURES</h2>
-      <p>Future development area for adding bike models,
-      component information and wiring diagrams.</p>
-      <p>Currently this is a display-only admin screen.
-      No login or database editing is enabled.</p>
+      <p>Display-only admin screen. Database editing is not enabled.</p>
       <button class="action-btn" onclick="showDashboard()">
         BACK TO DASHBOARD
       </button>
@@ -339,7 +333,6 @@ function showAdmin() {
 function showDiagram(index) {
   cleanup3D();
   closeMenu();
-
   currentBikeIndex = index;
   setActiveNav(1);
 
@@ -347,6 +340,7 @@ function showDiagram(index) {
     <div class="panel">
       <h2>⚡ ELECTRICAL WIRING</h2>
       <p>${bikes[index]}</p>
+
       <div class="diagram-box">
         <svg viewBox="0 0 340 430" width="100%">
           <g fill="#153957" stroke="#00cfff" stroke-width="2">
@@ -356,47 +350,44 @@ function showDiagram(index) {
             <rect x="90" y="315" width="160" height="48" rx="8"/>
           </g>
 
-          <g fill="white" font-size="14" text-anchor="middle"
-             font-family="Arial">
+          <g fill="white" font-size="14" text-anchor="middle">
             <text x="170" y="44">BATTERY</text>
             <text x="170" y="144">MAIN FUSE</text>
             <text x="170" y="244">IGNITION</text>
             <text x="170" y="344">ECU</text>
           </g>
 
-          <g stroke="#ff4545" stroke-width="4" fill="none">
+          <g stroke="#ff4545" stroke-width="4">
             <path d="M170 63 V115"/>
           </g>
-          <g stroke="#ffd43b" stroke-width="4" fill="none">
+          <g stroke="#ffd43b" stroke-width="4">
             <path d="M170 163 V215"/>
           </g>
-          <g stroke="#00d9ff" stroke-width="4" fill="none">
+          <g stroke="#00d9ff" stroke-width="4">
             <path d="M170 263 V315"/>
-          </g>
-          <g fill="#8ca5bb" font-size="11" text-anchor="middle">
-            <text x="195" y="90">POWER</text>
-            <text x="195" y="190">FUSED SUPPLY</text>
-            <text x="195" y="290">CONTROL</text>
           </g>
         </svg>
       </div>
+
       <p style="color:#ffcc66">
-        Important: This is an illustrative learning diagram,
-        not the factory wiring diagram.
+        Illustrative learning diagram, not a factory wiring diagram.
       </p>
-      <p>Always verify pin numbers, wire colours and
-      connections using the correct model-year service manual.</p>
-      <button class="action-btn secondary"
-        onclick="showBikes()">← BACK TO BIKES</button>
+
+      <p>Verify actual pin numbers and wire colours using the correct service manual.</p>
+
+      <button class="action-btn secondary" onclick="showBikes()">
+        ← BACK TO BIKES
+      </button>
     </div>
   `;
 }
 
-// 3D MODEL SCREEN
+// 3D EXPLORER SCREEN
 
 function show3DBike(index) {
   cleanup3D();
   closeMenu();
+
   currentBikeIndex = index;
   setActiveNav(1);
 
@@ -418,396 +409,504 @@ function show3DBike(index) {
       <div id="bike3d"></div>
 
       <div class="controls">
-        <button class="action-btn secondary"
-          onclick="resetBikeView()">↻ RESET VIEW</button>
+        <button class="action-btn secondary" onclick="resetBikeView()">
+          ↻ RESET VIEW
+        </button>
 
-        <button class="action-btn"
-          id="wiringButton"
-          onclick="toggleWiring()">⚡ SHOW WIRING</button>
+        <button class="action-btn" id="wiringButton" onclick="toggleWiring()">
+          ⚡ SHOW WIRING
+        </button>
 
-        <button class="action-btn secondary"
-          onclick="zoomBike(1)">＋ ZOOM IN</button>
+        <button class="action-btn secondary" onclick="zoomBike(1)">
+          ＋ ZOOM IN
+        </button>
 
-        <button class="action-btn secondary"
-          onclick="zoomBike(-1)">－ ZOOM OUT</button>
+        <button class="action-btn secondary" onclick="zoomBike(-1)">
+          － ZOOM OUT
+        </button>
       </div>
 
       <div class="legend">
-        <span><i style="background:#ff3333"></i>Battery supply</span>
-        <span><i style="background:#ffcc00"></i>Ignition</span>
-        <span><i style="background:#00ccff"></i>Sensor</span>
-        <span><i style="background:#00ff66"></i>Signal</span>
+        <span>🔴 Battery supply</span>
+        <span>🟡 Ignition</span>
+        <span>🔵 Sensor</span>
+        <span>🟢 Signal</span>
       </div>
     </section>
 
     <div class="panel">
       <h3>3D CONTROLS</h3>
-      <p>Touch and drag to rotate. Pinch to zoom on supported touch screens.
-      Mouse wheel also controls zoom.</p>
-      <p>Conceptual RTR-inspired 3D model. It is not factory CAD data.</p>
+      <p>Drag to rotate. Pinch or mouse wheel to zoom.</p>
+      <p>Conceptual 3D model, not factory CAD data.</p>
     </div>
 
-    <button class="action-btn secondary"
-      onclick="showBikes()">← BACK TO MODELS</button>
+    <button class="action-btn secondary" onclick="showBikes()">
+      ← BACK TO MODELS
+    </button>
   `;
 
   createApache3D();
 }
-
-// 3D MODEL CREATION
+// 3D BIKE CREATION
 
 function createApache3D() {
   const area = document.getElementById("bike3d");
-
-  if (!area) return;
-
-  if (!window.THREE) {
-    area.innerHTML = `
-      <div class="empty-state">
-        <h3>3D LIBRARY NOT LOADED</h3>
-        <p>Check your internet connection and reload the website.</p>
-      </div>
-    `;
+  if (!area || !window.THREE) {
+    if (area) {
+      area.innerHTML = "<p>3D library not loaded. Check internet connection.</p>";
+    }
     return;
   }
 
   const THREE = window.THREE;
 
-  bikeScene = new THREE.Scene();
-  bikeScene.background = new THREE.Color(0x0b1727);
-
-  bikeCamera = new THREE.PerspectiveCamera(
-    38,
-    area.clientWidth / Math.max(area.clientHeight, 1),
-    0.1,
-    100
-  );
-
-  bikeCamera.position.set(3.5, 2.6, 5.5);
-  bikeCamera.lookAt(0, 1.1, 0);
-
   try {
+    bikeScene = new THREE.Scene();
+    bikeScene.background = new THREE.Color(0x0b1727);
+
+    bikeCamera = new THREE.PerspectiveCamera(
+      40,
+      area.clientWidth / Math.max(area.clientHeight, 1),
+      0.1,
+      100
+    );
+
+    bikeCamera.position.set(3.8, 2.8, 6.5);
+    bikeCamera.lookAt(0, 1.1, 0);
+
     bikeRenderer = new THREE.WebGLRenderer({
       antialias: true,
-      alpha: false,
-      powerPreference: "high-performance"
+      powerPreference: "default"
     });
-  } catch (error) {
-    area.innerHTML = "<p class='empty-state'>WebGL is not available on this device.</p>";
-    return;
-  }
 
-  bikeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
-  bikeRenderer.setSize(area.clientWidth, area.clientHeight);
-  area.appendChild(bikeRenderer.domElement);
-
-  // LIGHTING
-
-  bikeScene.add(
-    new THREE.HemisphereLight(0xffffff, 0x182b42, 2.1)
-  );
-
-  const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
-  keyLight.position.set(4, 7, 5);
-  bikeScene.add(keyLight);
-
-  const blueLight = new THREE.PointLight(0x008cff, 2.5, 12);
-  blueLight.position.set(-3, 2, 2);
-  bikeScene.add(blueLight);
-
-  const cyanLight = new THREE.PointLight(0x00d9ff, 1.8, 12);
-  cyanLight.position.set(2, 3, -3);
-  bikeScene.add(cyanLight);
-
-  // GARAGE FLOOR
-
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(200, 200),
-    new THREE.MeshStandardMaterial({
-      color: 0x101e30,
-      roughness: 0.8
-    })
-  );
-
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -0.03;
-  bikeScene.add(floor);
-
-  const grid = new THREE.GridHelper(30, 45, 0x087ca9, 0x1c3852);
-  grid.position.y = 0;
-  bikeScene.add(grid);
-
-  bikeGroup = new THREE.Group();
-  bikeScene.add(bikeGroup);
-
-  // MATERIALS
-
-  const redMat = new THREE.MeshStandardMaterial({
-    color: 0xc91629,
-    roughness: 0.32,
-    metalness: 0.2
-  });
-
-  const blackMat = new THREE.MeshStandardMaterial({
-    color: 0x15191f,
-    roughness: 0.55
-  });
-
-  const silverMat = new THREE.MeshStandardMaterial({
-    color: 0xa9b6c2,
-    metalness: 0.8,
-    roughness: 0.25
-  });
-
-  const metalMat = new THREE.MeshStandardMaterial({
-    color: 0x6c7885,
-    metalness: 0.8
-  });
-
-  const rubberMat = new THREE.MeshStandardMaterial({
-    color: 0x080a0d,
-    roughness: 0.95
-  });
-
-  const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xb58a38,
-    metalness: 0.8
-  });
-
-  const whiteMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    emissive: 0x334455
-  });
-
-  function box(x, y, z, sx, sy, sz, material) {
-    const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(sx, sy, sz),
-      material
+    bikeRenderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, 1.5)
     );
 
-    mesh.position.set(x, y, z);
-    bikeGroup.add(mesh);
-    return mesh;
-  }
-
-  function sphere(x, y, z, sx, sy, sz, material) {
-    const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(1, 24, 18),
-      material
+    bikeRenderer.setSize(
+      Math.max(area.clientWidth, 300),
+      Math.max(area.clientHeight, 350)
     );
 
-    mesh.position.set(x, y, z);
-    mesh.scale.set(sx, sy, sz);
-    bikeGroup.add(mesh);
-    return mesh;
-  }
+    area.appendChild(bikeRenderer.domElement);
 
-  function rod(a, b, radius, material) {
-    const start = new THREE.Vector3(...a);
-    const end = new THREE.Vector3(...b);
-    const direction = new THREE.Vector3().subVectors(end, start);
-
-    const mesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(
-        radius, radius, direction.length(), 12
-      ),
-      material
+    bikeScene.add(
+      new THREE.HemisphereLight(0xffffff, 0x25364a, 2)
     );
 
-    mesh.position.copy(start).add(end).multiplyScalar(0.5);
-    mesh.quaternion.setFromUnitVectors(
-      new THREE.Vector3(0, 1, 0),
-      direction.clone().normalize()
+    const light = new THREE.DirectionalLight(0xffffff, 2.5);
+    light.position.set(4, 7, 5);
+    bikeScene.add(light);
+
+    const blueLight = new THREE.PointLight(0x008cff, 2, 12);
+    blueLight.position.set(-3, 2, 2);
+    bikeScene.add(blueLight);
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(200, 200),
+      new THREE.MeshStandardMaterial({
+        color: 0x101e30,
+        roughness: 0.8
+      })
     );
 
-    bikeGroup.add(mesh);
-    return mesh;
-  }
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.04;
+    bikeScene.add(floor);
 
-  // WHEELS
-
-  function wheel(x) {
-    const y = 0.68;
-
-    const tire = new THREE.Mesh(
-      new THREE.TorusGeometry(0.62, 0.13, 12, 40),
-      rubberMat
+    bikeScene.add(
+      new THREE.GridHelper(30, 45, 0x087ca9, 0x1c3852)
     );
-    tire.position.set(x, y, 0);
-    bikeGroup.add(tire);
 
-    const rim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.43, 0.035, 8, 36),
-      silverMat
-    );
-    rim.position.set(x, y, 0);
-    bikeGroup.add(rim);
+    bikeGroup = new THREE.Group();
+    bikeScene.add(bikeGroup);
 
-    const hub = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.09, 0.09, 0.28, 20),
-      metalMat
-    );
-    hub.rotation.x = Math.PI / 2;
-    hub.position.set(x, y, 0);
-    bikeGroup.add(hub);
+    const red = new THREE.MeshStandardMaterial({
+      color: 0xc91629,
+      metalness: 0.2,
+      roughness: 0.3
+    });
 
-    for (let i = 0; i < 12; i++) {
-      const angle = i * Math.PI / 6;
+    const black = new THREE.MeshStandardMaterial({
+      color: 0x15191f,
+      roughness: 0.6
+    });
 
-      rod(
-        [x, y, 0],
-        [
-          x + Math.sin(angle) * 0.40,
-          y + Math.cos(angle) * 0.40,
-          0
-        ],
-        0.012,
-        silverMat
+    const silver = new THREE.MeshStandardMaterial({
+      color: 0xa9b6c2,
+      metalness: 0.8,
+      roughness: 0.25
+    });
+
+    const metal = new THREE.MeshStandardMaterial({
+      color: 0x6c7885,
+      metalness: 0.8
+    });
+
+    const rubber = new THREE.MeshStandardMaterial({
+      color: 0x080a0d,
+      roughness: 0.95
+    });
+
+    const gold = new THREE.MeshStandardMaterial({
+      color: 0xb58a38,
+      metalness: 0.8
+    });
+
+    const white = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0x334455
+    });
+
+    function box(x, y, z, sx, sy, sz, mat) {
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(sx, sy, sz),
+        mat
       );
+      mesh.position.set(x, y, z);
+      bikeGroup.add(mesh);
+      return mesh;
     }
 
-    const disc = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.29, 0.29, 0.025, 32),
-      silverMat
+    function sphere(x, y, z, sx, sy, sz, mat) {
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 24, 18),
+        mat
+      );
+      mesh.position.set(x, y, z);
+      mesh.scale.set(sx, sy, sz);
+      bikeGroup.add(mesh);
+      return mesh;
+    }
+
+    function rod(a, b, radius, mat) {
+      const start = new THREE.Vector3(...a);
+      const end = new THREE.Vector3(...b);
+      const direction = new THREE.Vector3().subVectors(end, start);
+
+      const mesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+          radius, radius, direction.length(), 12
+        ),
+        mat
+      );
+
+      mesh.position.copy(start).add(end).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        direction.clone().normalize()
+      );
+
+      bikeGroup.add(mesh);
+      return mesh;
+    }
+
+    // WHEELS
+
+    function wheel(x) {
+      const y = 0.68;
+
+      const tire = new THREE.Mesh(
+        new THREE.TorusGeometry(0.62, 0.13, 12, 40),
+        rubber
+      );
+      tire.position.set(x, y, 0);
+      bikeGroup.add(tire);
+
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.43, 0.035, 8, 36),
+        silver
+      );
+      rim.position.set(x, y, 0);
+      bikeGroup.add(rim);
+
+      const hub = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.09, 0.09, 0.28, 20),
+        metal
+      );
+      hub.rotation.x = Math.PI / 2;
+      hub.position.set(x, y, 0);
+      bikeGroup.add(hub);
+
+      for (let i = 0; i < 12; i++) {
+        const angle = i * Math.PI / 6;
+
+        rod(
+          [x, y, 0],
+          [
+            x + Math.sin(angle) * 0.4,
+            y + Math.cos(angle) * 0.4,
+            0
+          ],
+          0.012,
+          silver
+        );
+      }
+
+      const disc = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.29, 0.29, 0.025, 32),
+        silver
+      );
+      disc.rotation.x = Math.PI / 2;
+      disc.position.set(x, y, 0.17);
+      bikeGroup.add(disc);
+    }
+
+    wheel(-1.35);
+    wheel(1.45);
+
+    // FRAME
+
+    rod([-1.35, 0.72, 0], [-0.45, 1.45, 0], 0.075, black);
+    rod([-0.45, 1.45, 0], [1, 1.4, 0], 0.075, black);
+    rod([-1.35, 0.72, 0], [0, 0.75, 0], 0.06, silver);
+    rod([0, 0.75, 0], [1.45, 0.68, 0], 0.055, black);
+    rod([-0.45, 1.45, 0], [-0.05, 0.95, 0], 0.055, silver);
+
+    // TANK AND SEAT
+
+    sphere(0.05, 1.72, 0, 0.78, 0.36, 0.42, red);
+    sphere(0.12, 1.94, 0, 0.45, 0.1, 0.37, black);
+    sphere(-0.02, 1.66, 0.34, 0.48, 0.19, 0.08, red);
+    sphere(-0.02, 1.66, -0.34, 0.48, 0.19, 0.08, red);
+
+    sphere(-0.83, 1.57, 0, 0.68, 0.13, 0.34, black);
+    sphere(-1.18, 1.43, 0, 0.38, 0.17, 0.35, red);
+
+    // ENGINE
+
+    box(-0.05, 0.95, 0, 0.68, 0.55, 0.48, metal);
+    box(-0.05, 1.08, 0.27, 0.45, 0.24, 0.08, black);
+
+    for (let i = 0; i < 5; i++) {
+      box(-0.29 + i * 0.12, 1.19, 0.32,
+        0.035, 0.18, 0.025, silver);
+    }
+
+    sphere(0, 0.82, 0.27, 0.23, 0.23, 0.09, silver);
+
+    // FRONT FORK
+
+    rod([1.45, 0.68, 0], [1, 1.88, 0], 0.065, gold);
+    rod([1.45, 0.68, 0.13], [1, 1.88, 0.13], 0.045, silver);
+    sphere(1.45, 1.25, 0, 0.52, 0.09, 0.3, red);
+
+    // REAR SUSPENSION
+
+    rod([-1.13, 0.82, 0.18], [-0.55, 1.4, 0.18], 0.055, gold);
+
+    // EXHAUST
+
+    rod([-0.25, 0.8, 0.32], [-0.75, 0.58, 0.36], 0.075, silver);
+    rod([-0.75, 0.58, 0.36], [-1.22, 0.78, 0.36], 0.08, silver);
+    sphere(-0.83, 0.6, 0.36, 0.48, 0.12, 0.13, black);
+
+    // HANDLEBAR AND MIRRORS
+
+    rod([0.9, 1.95, -0.45], [0.9, 1.95, 0.45], 0.035, black);
+    rod([0.95, 1.85, 0], [0.9, 1.98, 0], 0.045, silver);
+
+    rod([0.9, 1.96, 0.35], [0.86, 2.27, 0.38], 0.018, silver);
+    rod([0.9, 1.96, -0.35], [0.86, 2.27, -0.38], 0.018, silver);
+
+    sphere(0.86, 2.3, 0.38, 0.15, 0.09, 0.07, black);
+    sphere(0.86, 2.3, -0.38, 0.15, 0.09, 0.07, black);
+
+    // LIGHTS
+
+    sphere(1.02, 1.79, 0, 0.23, 0.2, 0.25, black);
+    sphere(1.22, 1.79, 0, 0.09, 0.13, 0.18, white);
+    sphere(-1.47, 1.54, 0, 0.1, 0.1, 0.22, red);
+
+    // FOOT PEGS AND STAND
+
+    rod([-0.48, 0.72, 0], [-0.48, 0.68, 0.38], 0.035, silver);
+    rod([0.42, 0.72, 0], [0.42, 0.68, 0.38], 0.035, silver);
+    rod([-0.35, 0.65, 0], [-0.52, 0.08, 0.22], 0.035, silver);
+
+    createWiringAnimation();
+
+    // ROTATION CONTROLS
+
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    const canvas = bikeRenderer.domElement;
+
+    canvas.style.touchAction = "none";
+
+    canvas.addEventListener("pointerdown", e => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", e => {
+      if (!dragging || !bikeGroup) return;
+
+      bikeGroup.rotation.y += (e.clientX - lastX) * 0.009;
+      bikeGroup.rotation.x += (e.clientY - lastY) * 0.005;
+
+      bikeGroup.rotation.x = Math.max(
+        -0.6,
+        Math.min(0.6, bikeGroup.rotation.x)
+      );
+
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+
+    function stopDrag() {
+      dragging = false;
+    }
+
+    canvas.addEventListener("pointerup", stopDrag);
+    canvas.addEventListener("pointercancel", stopDrag);
+
+    // MOUSE WHEEL ZOOM
+
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      bikeCamera.position.z += e.deltaY * 0.003;
+      bikeCamera.position.z = Math.max(
+        3,
+        Math.min(10, bikeCamera.position.z)
+      );
+    }, { passive: false });
+
+    // RENDER LOOP
+
+    function animate() {
+      if (!bikeRenderer || !bikeScene || !bikeCamera) return;
+
+      animationId = requestAnimationFrame(animate);
+
+      if (wiringVisible) {
+        bikeWiringDots.forEach(dot => {
+          dot.position.x = dot.userData.baseX +
+            Math.sin(Date.now() * 0.003 + dot.userData.offset) * 0.03;
+        });
+      }
+
+      bikeRenderer.render(bikeScene, bikeCamera);
+    }
+
+    animate();
+
+    // RESPONSIVE RESIZE
+
+    resizeHandler = () => {
+      if (!bikeCamera || !bikeRenderer || !area.isConnected) return;
+
+      const width = Math.max(area.clientWidth, 300);
+      const height = Math.max(area.clientHeight, 350);
+
+      bikeCamera.aspect = width / height;
+      bikeCamera.updateProjectionMatrix();
+      bikeRenderer.setSize(width, height);
+    };
+
+    window.addEventListener("resize", resizeHandler);
+
+  } catch (error) {
+    console.error("3D error:", error);
+    area.innerHTML = "<p>Unable to create 3D model. Please reload.</p>";
+  }
+}
+
+// WIRING ANIMATION
+
+function createWiringAnimation() {
+  const THREE = window.THREE;
+
+  bikeWiringGroup = new THREE.Group();
+  bikeScene.add(bikeWiringGroup);
+
+  const wires = [
+    { color: 0xff3333, points: [[-0.7, 1.3, 0.4], [-0.1, 1.05, 0.4], [0.2, 1.3, 0.4]] },
+    { color: 0xffcc00, points: [[0.2, 1.3, 0.4], [0.8, 1.7, 0.2], [1, 1.8, 0]] },
+    { color: 0x00ccff, points: [[-0.2, 1.0, 0.4], [0.6, 0.9, 0.4], [1.3, 0.8, 0]] },
+    { color: 0x00ff66, points: [[-0.7, 1.4, 0], [-0.4, 1.6, 0], [0.1, 1.7, 0]] }
+  ];
+
+  wires.forEach(wire => {
+    const points = wire.points.map(p =>
+      new THREE.Vector3(p[0], p[1], p[2])
     );
-    disc.rotation.x = Math.PI / 2;
-    disc.position.set(x, y, 0.17);
-    bikeGroup.add(disc);
+
+    const curve = new THREE.CatmullRomCurve3(points);
+
+    const tube = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 30, 0.018, 8, false),
+      new THREE.MeshBasicMaterial({ color: wire.color })
+    );
+
+    bikeWiringGroup.add(tube);
+
+    for (let i = 0; i < 3; i++) {
+      const dot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.045, 12, 12),
+        new THREE.MeshBasicMaterial({ color: wire.color })
+      );
+
+      const pos = curve.getPoint(i / 2);
+      dot.position.copy(pos);
+      dot.userData.baseX = pos.x;
+      dot.userData.offset = i;
+      bikeWiringGroup.add(dot);
+      bikeWiringDots.push(dot);
+    }
+  });
+
+  bikeWiringGroup.visible = false;
+}
+
+// WIRING BUTTON
+
+function toggleWiring() {
+  if (!bikeWiringGroup) return;
+
+  wiringVisible = !wiringVisible;
+  bikeWiringGroup.visible = wiringVisible;
+
+  const button = document.getElementById("wiringButton");
+
+  if (button) {
+    button.textContent = wiringVisible
+      ? "⚡ HIDE WIRING"
+      : "⚡ SHOW WIRING";
   }
+}
 
-  wheel(-1.35);
-  wheel(1.45);
+// RESET VIEW
 
-  // FRAME
+function resetBikeView() {
+  if (!bikeGroup || !bikeCamera) return;
 
-  rod([-1.35, 0.72, 0], [-0.45, 1.45, 0], 0.075, blackMat);
-  rod([-0.45, 1.45, 0], [1.0, 1.4, 0], 0.075, blackMat);
-  rod([-1.35, 0.72, 0], [0, 0.75, 0], 0.06, silverMat);
-  rod([0, 0.75, 0], [1.45, 0.68, 0], 0.055, blackMat);
-  rod([-0.45, 1.45, 0], [-0.05, 0.95, 0], 0.055, silverMat);
+  bikeGroup.rotation.set(0, 0, 0);
+  bikeCamera.position.set(3.8, 2.8, 6.5);
+  bikeCamera.lookAt(0, 1.1, 0);
+}
 
-  // TANK
+// ZOOM
 
-  sphere(0.05, 1.72, 0, 0.78, 0.36, 0.42, redMat);
-  sphere(0.12, 1.94, 0, 0.45, 0.10, 0.37, blackMat);
-  sphere(-0.02, 1.66, 0.34, 0.48, 0.19, 0.08, redMat);
-  sphere(-0.02, 1.66, -0.34, 0.48, 0.19, 0.08, redMat);
+function zoomBike(direction) {
+  if (!bikeCamera) return;
 
-  // SEAT
+  bikeCamera.position.z -= direction * 0.5;
 
-  sphere(-0.83, 1.57, 0, 0.68, 0.13, 0.34, blackMat);
-  sphere(-1.18, 1.43, 0, 0.38, 0.17, 0.35, redMat);
-
-  // ENGINE
-
-  box(-0.05, 0.95, 0, 0.68, 0.55, 0.48, metalMat);
-  box(-0.05, 1.08, 0.27, 0.45, 0.24, 0.08, blackMat);
-
-  for (let i = 0; i < 5; i++) {
-    box(-0.29 + i * 0.12, 1.19, 0.32,
-      0.035, 0.18, 0.025, silverMat);
-  }
-
-  sphere(0, 0.82, 0.27, 0.23, 0.23, 0.09, silverMat);
-
-  // FRONT FORK
-
-  rod([1.45, 0.68, 0], [1.0, 1.88, 0], 0.065, goldMat);
-  rod([1.45, 0.68, 0.13], [1.0, 1.88, 0.13], 0.045, silverMat);
-  sphere(1.45, 1.25, 0, 0.52, 0.09, 0.30, redMat);
-
-  // REAR SUSPENSION
-
-  rod([-1.13, 0.82, 0.18], [-0.55, 1.40, 0.18], 0.055, goldMat);
-  sphere(-1.42, 1.12, 0, 0.43, 0.09, 0.31, blackMat);
-
-  // EXHAUST
-
-  rod([-0.25, 0.80, 0.32], [-0.75, 0.58, 0.36], 0.075, silverMat);
-  rod([-0.75, 0.58, 0.36], [-1.22, 0.78, 0.36], 0.08, silverMat);
-  sphere(-0.83, 0.60, 0.36, 0.48, 0.12, 0.13, blackMat);
-
-  // HANDLEBAR
-
-  rod([0.90, 1.95, -0.45], [0.90, 1.95, 0.45], 0.035, blackMat);
-  rod([0.95, 1.85, 0], [0.90, 1.98, 0], 0.045, silverMat);
-
-  // MIRRORS
-
-  rod([0.90, 1.96, 0.35], [0.86, 2.27, 0.38], 0.018, silverMat);
-  rod([0.90, 1.96, -0.35], [0.86, 2.27, -0.38], 0.018, silverMat);
-
-  sphere(0.86, 2.30, 0.38, 0.15, 0.09, 0.07, blackMat);
-  sphere(0.86, 2.30, -0.38, 0.15, 0.09, 0.07, blackMat);
-
-  // LIGHTS
-
-  sphere(1.02, 1.79, 0, 0.23, 0.20, 0.25, blackMat);
-  sphere(1.22, 1.79, 0, 0.09, 0.13, 0.18, whiteMat);
-  sphere(-1.47, 1.54, 0, 0.10, 0.10, 0.22, redMat);
-
-  // FOOT PEGS
-
-  rod([-0.48, 0.72, 0], [-0.48, 0.68, 0.38], 0.035, silverMat);
-  rod([0.42, 0.72, 0], [0.42, 0.68, 0.38], 0.035, silverMat);
-
-  // SIDE STAND
-
-  rod([-0.35, 0.65, 0], [-0.52, 0.08, 0.22], 0.035, silverMat);
-
-  // FLOOR SHADOW
-
-  const shadow = new THREE.Mesh(
-    new THREE.CircleGeometry(1.8, 40),
-    new THREE.MeshBasicMaterial({
-      color: 0x03080e,
-      transparent: true,
-      opacity: 0.5
-    })
+  bikeCamera.position.z = Math.max(
+    3,
+    Math.min(10, bikeCamera.position.z)
   );
 
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.008;
-  shadow.scale.set(1.3, 0.55, 1);
-  bikeScene.add(shadow);
+  bikeCamera.lookAt(0, 1.1, 0);
+}
 
-  // WIRING
+// START APPLICATION
 
-  createWiringAnimation();
-
-  // DRAG TO ROTATE
-
-  let dragging = false;
-  let lastX = 0;
-  let lastY = 0;
-
-  const canvas = bikeRenderer.domElement;
-
-  canvas.addEventListener("pointerdown", e => {
-    dragging = true;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    canvas.setPointerCapture(e.pointerId);
-  });
-
-  canvas.addEventListener("pointermove", e => {
-    if (!dragging || !bikeGroup) return;
-
-    bikeGroup.rotation.y += (e.clientX - lastX) * 0.009;
-    bikeGroup.rotation.x += (e.clientY - lastY) * 0.005;
-
-    bikeGroup.rotation.x = Math.max(
-      -0.6,
-      Math.min(0.6, bikeGroup.rotation.x)
-    );
-
-    lastX = e.clientX;
-    lastY = e.clientY;
-  });
-
-  canvas.addEventListener("pointerup", () => {
-    dragging = false;
-  });
-
-  canvas.addEventListener("pointercancel", () => {
-    dragging
+document.addEventListener("DOMContentLoaded", () => {
+  showDashboard();
+});
