@@ -35,20 +35,62 @@ function showBikes() {
   });
 }
 
+function 
 function showDiagram(index) {
   const area = document.getElementById("content");
+
   area.innerHTML = `
-    <h2>${bikes[index]}</h2>
+    <h2>⚡ ${bikes[index]} Wiring</h2>
+
     <div class="panel">
-      <h3>Electrical System</h3>
-      <p>🔋 Battery → Main Fuse → Ignition Switch</p>
-      <p>⚡ ECU → Sensors → Engine Control</p>
-      <p>🔌 Regulator → Battery Charging</p>
-      <p>Note: Illustrative connections only. Verify model-specific wiring before repair.</p>
+      <h3>Electrical Circuit</h3>
+
+      <svg viewBox="0 0 340 310"
+           width="100%" style="max-width:500px">
+
+        <g fill="none" stroke="#00c8ff"
+           stroke-width="4">
+          <path d="M100 55 V105 H240 V155"/>
+          <path d="M240 195 V245 H100 V275"/>
+        </g>
+
+        <g stroke="#ffffff" stroke-width="2">
+          <rect x="55" y="15" width="90" height="40"
+                rx="6" fill="#087da8"/>
+          <rect x="195" y="105" width="90" height="50"
+                rx="6" fill="#087da8"/>
+          <rect x="195" y="195" width="90" height="50"
+                rx="6" fill="#087da8"/>
+          <rect x="55" y="245" width="90" height="40"
+                rx="6" fill="#087da8"/>
+        </g>
+
+        <g fill="white" font-size="12"
+           text-anchor="middle">
+          <text x="100" y="40">BATTERY</text>
+          <text x="240" y="135">MAIN FUSE</text>
+          <text x="240" y="225">IGNITION</text>
+          <text x="100" y="270">ECU</text>
+        </g>
+
+        <path d="M100 55 V105 H240 V155"
+          stroke="#ffff00" stroke-width="4"
+          stroke-dasharray="8 8" fill="none">
+          <animate attributeName="stroke-dashoffset"
+            from="32" to="0" dur="1s"
+            repeatCount="indefinite"/>
+        </path>
+      </svg>
+
+      <p>Yellow moving line = illustrative current flow</p>
+      <p>Educational schematic only. Not a verified
+      model-specific wiring diagram.</p>
     </div>
+
     <button onclick="showBikes()">Back to Bikes</button>
   `;
 }
+
 
 function showParts() {
   const area = document.getElementById("content");
