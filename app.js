@@ -2,7 +2,7 @@
 "use strict";
 
 // BIKE WIRING 3D
-// TVS APACHE RTR 160 4V - 3D MODEL
+// APACHE RTR 160 4V - BIG 3D MODEL
 
 const bikes = [
   "TVS Apache RTR 160 2V",
@@ -107,17 +107,17 @@ function showDiagram(index) {
   `;
 }
 
-// 3D MOTORCYCLE
+// 3D MODEL SCREEN
 function show3DBike(index) {
   getContent().innerHTML = `
     <h2>🏍 ${bikes[index]} - 3D MODEL</h2>
     <div class="panel">
-      <p>Drag to rotate. Pinch or use mouse wheel to zoom.</p>
+      <p>Drag to rotate. Pinch to zoom.</p>
       <div id="bike3d"
-        style="width:100%;height:420px;background:#101827;border-radius:12px;overflow:hidden;touch-action:none;">
+        style="width:100%;height:520px;background:#101827;border-radius:12px;overflow:hidden;touch-action:none;">
       </div>
       <button onclick="resetBikeView()">Reset View</button>
-      <p>Conceptual RTR 160 4V-inspired learning model, not factory CAD data.</p>
+      <p>Conceptual RTR 160 4V-inspired model, not factory CAD data.</p>
     </div>
     <button onclick="showBikes()">⬅ Back to Bikes</button>
   `;
@@ -129,6 +129,7 @@ let bikeCamera = null;
 let bikeScene = null;
 let bikeRenderer = null;
 let bikeGroup = null;
+let bikeResizeObserver = null;
 
 function createApache3D() {
   const area = document.getElementById("bike3d");
@@ -144,17 +145,14 @@ function createApache3D() {
   bikeScene.background = new THREE.Color(0x101827);
 
   bikeCamera = new THREE.PerspectiveCamera(
-    40, area.clientWidth / area.clientHeight, 0.1, 100
+    38, area.clientWidth / area.clientHeight, 0.1, 100
   );
 
-  bikeCamera.position.set(3.8, 2.6, 6.8);
-  bikeCamera.lookAt(0, 1, 0);
+  // BIGGER CAMERA ZOOM
+  bikeCamera.position.set(2.8, 2.0, 4.5);
+  bikeCamera.lookAt(0, 1.15, 0);
 
-  bikeRenderer = new THREE.WebGLRenderer({
-    antialias: true,
-    alpha: false
-  });
-
+  bikeRenderer = new THREE.WebGLRenderer({ antialias: true });
   bikeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   bikeRenderer.setSize(area.clientWidth, area.clientHeight);
   area.appendChild(bikeRenderer.domElement);
@@ -176,41 +174,23 @@ function createApache3D() {
   bikeGroup = new THREE.Group();
   bikeScene.add(bikeGroup);
 
-  const red = 0xc91425;
-  const black = 0x17191d;
-  const silver = 0x9ba4ad;
-  const rubber = 0x111111;
-  const metal = 0x777f88;
-
-  function material(color, metalness = 0.25) {
-    return new THREE.MeshStandardMaterial({
-      color,
-      metalness,
-      roughness: 0.48
-    });
-  }
-
-  const redMat = material(red);
-  const blackMat = material(black);
-  const silverMat = material(silver, 0.8);
-  const metalMat = material(metal, 0.8);
-  const rubberMat = material(rubber);
-  const whiteMat = material(0xffffff);
-  const goldMat = material(0xb78b38, 0.8);
+  const redMat = new THREE.MeshStandardMaterial({ color: 0xc91425, roughness: 0.4 });
+  const blackMat = new THREE.MeshStandardMaterial({ color: 0x17191d });
+  const silverMat = new THREE.MeshStandardMaterial({ color: 0x9ba4ad, metalness: 0.8 });
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x777f88, metalness: 0.8 });
+  const rubberMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xb78b38, metalness: 0.8 });
 
   function box(x, y, z, sx, sy, sz, mat) {
-    const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(sx, sy, sz), mat
-    );
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
     mesh.position.set(x, y, z);
     bikeGroup.add(mesh);
     return mesh;
   }
 
   function sphere(x, y, z, sx, sy, sz, mat) {
-    const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(1, 32, 24), mat
-    );
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), mat);
     mesh.position.set(x, y, z);
     mesh.scale.set(sx, sy, sz);
     bikeGroup.add(mesh);
@@ -221,21 +201,23 @@ function createApache3D() {
     const start = new THREE.Vector3(...a);
     const end = new THREE.Vector3(...b);
     const direction = new THREE.Vector3().subVectors(end, start);
+
     const mesh = new THREE.Mesh(
       new THREE.CylinderGeometry(radius, radius, direction.length(), 16),
       mat
     );
+
     mesh.position.copy(start).add(end).multiplyScalar(0.5);
     mesh.quaternion.setFromUnitVectors(
       new THREE.Vector3(0, 1, 0),
       direction.normalize()
     );
     bikeGroup.add(mesh);
-    return mesh;
   }
 
   function wheel(x) {
     const y = 0.68;
+
     const tire = new THREE.Mesh(
       new THREE.TorusGeometry(0.62, 0.13, 16, 48),
       rubberMat
@@ -258,7 +240,6 @@ function createApache3D() {
     hub.position.set(x, y, 0);
     bikeGroup.add(hub);
 
-    // Wheel spokes
     for (let i = 0; i < 12; i++) {
       const angle = i * Math.PI / 6;
       rod(
@@ -269,7 +250,6 @@ function createApache3D() {
       );
     }
 
-    // Brake disc
     const disc = new THREE.Mesh(
       new THREE.CylinderGeometry(0.29, 0.29, 0.025, 40),
       silverMat
@@ -277,36 +257,28 @@ function createApache3D() {
     disc.rotation.x = Math.PI / 2;
     disc.position.set(x, y, 0.17);
     bikeGroup.add(disc);
-
-    // Axle
-    sphere(x, y, 0, 0.13, 0.13, 0.16, metalMat);
   }
 
-  // Rear and front wheels
   wheel(-1.35);
   wheel(1.45);
 
-  // Main chassis
+  // FRAME
   rod([-1.35, 0.72, 0], [-0.45, 1.45, 0], 0.075, blackMat);
   rod([-0.45, 1.45, 0], [1.0, 1.4, 0], 0.075, blackMat);
-  rod([-1.35, 0.72, 0], [0.0, 0.75, 0], 0.06, silverMat);
-  rod([0.0, 0.75, 0], [1.45, 0.68, 0], 0.055, blackMat);
+  rod([-1.35, 0.72, 0], [0, 0.75, 0], 0.06, silverMat);
+  rod([0, 0.75, 0], [1.45, 0.68, 0], 0.055, blackMat);
 
-  // Fuel tank
+  // FUEL TANK
   sphere(0.05, 1.72, 0, 0.78, 0.36, 0.42, redMat);
   sphere(0.12, 1.94, 0, 0.45, 0.10, 0.37, blackMat);
-
-  // Tank side panels
   sphere(-0.02, 1.66, 0.34, 0.48, 0.19, 0.08, redMat);
   sphere(-0.02, 1.66, -0.34, 0.48, 0.19, 0.08, redMat);
 
-  // Seat
+  // SEAT AND BODY
   sphere(-0.83, 1.57, 0, 0.68, 0.13, 0.34, blackMat);
-
-  // Rear body panels
   sphere(-1.18, 1.43, 0, 0.38, 0.17, 0.35, redMat);
 
-  // Engine
+  // ENGINE
   box(-0.05, 0.95, 0, 0.68, 0.55, 0.48, metalMat);
   box(-0.05, 1.08, 0.27, 0.45, 0.24, 0.08, blackMat);
 
@@ -314,52 +286,45 @@ function createApache3D() {
     box(-0.29 + i * 0.12, 1.19, 0.32, 0.035, 0.18, 0.025, silverMat);
   }
 
-  // Engine covers
-  sphere(0.0, 0.82, 0.27, 0.23, 0.23, 0.09, silverMat);
+  sphere(0, 0.82, 0.27, 0.23, 0.23, 0.09, silverMat);
 
-  // Front suspension forks
-  rod([1.45, 0.68, 0.0], [1.0, 1.88, 0.0], 0.065, goldMat);
+  // FRONT SUSPENSION
+  rod([1.45, 0.68, 0], [1.0, 1.88, 0], 0.065, goldMat);
   rod([1.45, 0.68, 0.13], [1.0, 1.88, 0.13], 0.045, silverMat);
-
-  // Front mudguard
   sphere(1.45, 1.25, 0, 0.52, 0.09, 0.30, redMat);
 
-  // Rear suspension
+  // REAR SUSPENSION
   rod([-1.13, 0.82, 0.18], [-0.55, 1.40, 0.18], 0.055, goldMat);
-
-  // Rear mudguard
   sphere(-1.42, 1.12, 0, 0.43, 0.09, 0.31, blackMat);
 
-  // Exhaust pipe
+  // EXHAUST
   rod([-0.25, 0.80, 0.32], [-0.75, 0.58, 0.36], 0.075, silverMat);
   rod([-0.75, 0.58, 0.36], [-1.22, 0.78, 0.36], 0.08, silverMat);
   sphere(-0.83, 0.60, 0.36, 0.48, 0.12, 0.13, blackMat);
 
-  // Handlebar
+  // HANDLEBAR
   rod([0.90, 1.95, -0.45], [0.90, 1.95, 0.45], 0.035, blackMat);
   rod([0.95, 1.85, 0], [0.90, 1.98, 0], 0.045, silverMat);
 
-  // Mirrors
+  // MIRRORS
   rod([0.90, 1.96, 0.35], [0.86, 2.27, 0.38], 0.018, silverMat);
   rod([0.90, 1.96, -0.35], [0.86, 2.27, -0.38], 0.018, silverMat);
   sphere(0.86, 2.30, 0.38, 0.15, 0.09, 0.07, blackMat);
   sphere(0.86, 2.30, -0.38, 0.15, 0.09, 0.07, blackMat);
 
-  // Headlight
+  // HEADLIGHT AND TAILLIGHT
   sphere(1.02, 1.79, 0, 0.23, 0.20, 0.25, blackMat);
   sphere(1.22, 1.79, 0, 0.09, 0.13, 0.18, whiteMat);
-
-  // Tail light
   sphere(-1.47, 1.54, 0, 0.10, 0.10, 0.22, redMat);
 
-  // Foot pegs
+  // FOOT PEGS
   rod([-0.48, 0.72, 0], [-0.48, 0.68, 0.38], 0.035, silverMat);
   rod([0.42, 0.72, 0], [0.42, 0.68, 0.38], 0.035, silverMat);
 
-  // Side stand
+  // SIDE STAND
   rod([-0.35, 0.65, 0], [-0.52, 0.08, 0.22], 0.035, silverMat);
 
-  // Ground shadow
+  // SHADOW
   const shadow = new THREE.Mesh(
     new THREE.CircleGeometry(1.8, 48),
     new THREE.MeshBasicMaterial({
@@ -373,7 +338,7 @@ function createApache3D() {
   shadow.scale.set(1.3, 0.55, 1);
   bikeScene.add(shadow);
 
-  // Rotate with finger or mouse
+  // ROTATE
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
@@ -387,10 +352,8 @@ function createApache3D() {
 
   bikeRenderer.domElement.addEventListener("pointermove", e => {
     if (!dragging) return;
-
     bikeGroup.rotation.y += (e.clientX - lastX) * 0.012;
     bikeGroup.rotation.x += (e.clientY - lastY) * 0.006;
-
     lastX = e.clientX;
     lastY = e.clientY;
   });
@@ -403,28 +366,27 @@ function createApache3D() {
     dragging = false;
   });
 
-  // Zoom
+  // ZOOM
   bikeRenderer.domElement.addEventListener("wheel", e => {
     bikeCamera.position.z += e.deltaY * 0.006;
-    bikeCamera.position.z = Math.max(3.5, Math.min(11, bikeCamera.position.z));
+    bikeCamera.position.z = Math.max(2.8, Math.min(9, bikeCamera.position.z));
   });
 
-  // Resize
-  const resizeObserver = new ResizeObserver(() => {
+  // RESIZE
+  bikeResizeObserver = new ResizeObserver(() => {
     if (!area.clientWidth) return;
     bikeCamera.aspect = area.clientWidth / area.clientHeight;
     bikeCamera.updateProjectionMatrix();
     bikeRenderer.setSize(area.clientWidth, area.clientHeight);
   });
-  resizeObserver.observe(area);
+  bikeResizeObserver.observe(area);
 
   function animate() {
     if (!document.getElementById("bike3d")) {
-      resizeObserver.disconnect();
+      bikeResizeObserver.disconnect();
       bikeRenderer.dispose();
       return;
     }
-
     requestAnimationFrame(animate);
     bikeRenderer.render(bikeScene, bikeCamera);
   }
@@ -435,6 +397,6 @@ function createApache3D() {
 function resetBikeView() {
   if (!bikeGroup || !bikeCamera) return;
   bikeGroup.rotation.set(0, 0, 0);
-  bikeCamera.position.set(3.8, 2.6, 6.8);
-  bikeCamera.lookAt(0, 1, 0);
+  bikeCamera.position.set(2.8, 2.0, 4.5);
+  bikeCamera.lookAt(0, 1.15, 0);
 }
