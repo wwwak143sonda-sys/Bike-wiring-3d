@@ -1130,11 +1130,5 @@ function disconnectBluetooth() {
     "Device: Not Connected";
 }
 
-// Add Bluetooth panel when page loads
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", addBluetoothPanel);
-} else {
-  addBluetoothPanel();
-}
 
 
