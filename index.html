@@ -1,19 +1,57 @@
-<!DOCTYPE html>
-<html 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d18">
+
 <title>REFITE BIKE | 3D Garage</title>
+
 <link rel="stylesheet" href="style.css">
+
+<style>
+#bluetoothPanel {
+  background: #111827;
+  color: white;
+  padding: 22px;
+  margin: 25px 0;
+  border-radius: 15px;
+  border: 1px solid #374151;
+  text-align: center;
+}
+
+#bluetoothPanel button {
+  padding: 13px 20px;
+  margin: 7px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#btConnect {
+  background: #16a34a;
+}
+
+#btDisconnect {
+  background: #dc2626;
+}
+
+#btStatus {
+  color: #22c55e;
+  font-weight: bold;
+}
+</style>
 </head>
+
 <body>
 
 <div class="app-shell">
 
   <aside class="sidebar" id="sidebar">
+
     <div class="brand">
       <div class="brand-icon">🏍️</div>
       <div>
@@ -46,16 +84,20 @@
         SYSTEM ONLINE
         <small>3D ENGINE READY</small>
       </div>
+
       <p>REFITE BIKE</p>
       <small>Version 2.1</small>
     </div>
+
   </aside>
 
   <div class="main-area">
 
     <header class="topbar">
+
       <div class="top-left">
         <button class="menu-btn" onclick="toggleMenu()">☰</button>
+
         <div>
           <div class="top-title">REFITE BIKE GARAGE</div>
           <small>Explore • Learn • Diagnose</small>
@@ -68,6 +110,7 @@
         </div>
         <div class="profile">A</div>
       </div>
+
     </header>
 
     <main class="page-content">
@@ -78,15 +121,40 @@
           <h1>Explore Your <span>Machine.</span></h1>
           <p>Interactive motorcycle electrical learning platform.</p>
         </div>
+
         <div class="date-tag">⚡ 3D EXPERIENCE</div>
       </div>
 
       <section class="search-panel">
         <span>⌕</span>
-        <input id="search" type="search"
+
+        <input
+          id="search"
+          type="search"
           placeholder="Search Battery, ECU, Fuse, Sensor..."
           oninput="searchParts()">
+
         <small>SEARCH PARTS</small>
+      </section>
+
+      <!-- BLUETOOTH PANEL -->
+
+      <section id="bluetoothPanel">
+
+        <h2>🔵 REFITE BIKE BLUETOOTH</h2>
+
+        <p id="btStatus">Status: Disconnected</p>
+
+        <p id="btDevice">Device: Not Connected</p>
+
+        <button id="btConnect" onclick="connectBluetooth()">
+          SCAN & CONNECT
+        </button>
+
+        <button id="btDisconnect" onclick="disconnectBluetooth()">
+          DISCONNECT
+        </button>
+
       </section>
 
       <div id="content"></div>
@@ -100,8 +168,86 @@
   </div>
 </div>
 
+<!-- THREE JS -->
+
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+
+<!-- APP JS -->
+
 <script src="./app.js"></script>
+
+<!-- BLUETOOTH -->
+
+<script>
+let bluetoothDevice = null;
+let bluetoothServer = null;
+
+async function connectBluetooth() {
+
+  const status = document.getElementById("btStatus");
+  const deviceName = document.getElementById("btDevice");
+
+  if (!navigator.bluetooth) {
+    status.textContent = "Bluetooth not supported. Open Android Chrome.";
+    return;
+  }
+
+  if (!window.isSecureContext) {
+    status.textContent = "Please open HTTPS website.";
+    return;
+  }
+
+  try {
+
+    status.textContent = "Searching Bluetooth devices...";
+
+    bluetoothDevice = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true
+    });
+
+    deviceName.textContent =
+      "Device: " + (bluetoothDevice.name || "Unknown Device");
+
+    status.textContent = "Connecting...";
+
+    bluetoothDevice.addEventListener(
+      "gattserverdisconnected",
+      () => {
+        bluetoothServer = null;
+        status.textContent = "Status: Disconnected";
+      }
+    );
+
+    bluetoothServer = await bluetoothDevice.gatt.connect();
+
+    status.textContent = "Status: Connected ✅";
+
+    deviceName.textContent =
+      "Device: " + (bluetoothDevice.name || "Unknown Device");
+
+  } catch (error) {
+
+    status.textContent = "Error: " + error.message;
+
+  }
+}
+
+function disconnectBluetooth() {
+
+  if (bluetoothDevice && bluetoothDevice.gatt.connected) {
+    bluetoothDevice.gatt.disconnect();
+  }
+
+  bluetoothServer = null;
+
+  document.getElementById("btStatus").textContent =
+    "Status: Disconnected";
+
+  document.getElementById("btDevice").textContent =
+    "Device: Not Connected";
+}
+</script>
+
 <script type="module" src="./auth.js"></script>
 
 </body>
