@@ -890,36 +890,4 @@ function resetBikeView() {
   bikeCamera.lookAt(0, 1.1, 0);
 }
 
-// ZOOM
 
-function zoomBike(direction) {
-  if (!bikeCamera) return;
-
-  bikeCamera.position.z -= direction * 0.5;
-
-  bikeCamera.position.z = Math.max(
-    3,
-    Math.min(10, bikeCamera.position.z)
-  );
-
-  bikeCamera.lookAt(0, 1.1, 0);
-}
-
-// START APPLICATION
-
-document.addEventListener("DOMContentLoaded", () => {
-  showDashboard();
-});
-// ZOOM BIKE
-
-function zoomBike(amount) {
-  if (!bikeCamera) return;
-
-  bikeCamera.position.multiplyScalar(amount);
-}
-
-// START APPLICATION
-
-document.addEventListener("DOMContentLoaded", () => {
-  showDashboard();
-});
