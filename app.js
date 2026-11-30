@@ -86,8 +86,8 @@ function showDashboard() {
   closeMenu();
   setActiveNav(0);
 
-  document.getElementById("search").value = "";
-
+  const searchBox = document.getElementById("search");
+if (searchBox) searchBox.value = "";
   getContent().innerHTML = `
     <div class="stats-grid">
       <div class="stat-card">
