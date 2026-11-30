@@ -330,17 +330,102 @@ function showAdmin() {
 
 // WIRING DIAGRAM
 
+// INTERACTIVE WIRING DIAGRAM
+
 function showDiagram(index) {
   cleanup3D();
   closeMenu();
   currentBikeIndex = index;
   setActiveNav(1);
 
+  if (index === 1) {
+    getContent().innerHTML = `
+      <div class="panel">
+        <h2>⚡ APACHE RTR 160 4V</h2>
+        <p>Interactive Electrical Wiring System</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 360 570" width="100%"
+            style="max-width:500px;display:block;margin:auto">
+
+            <g stroke-width="4" fill="none">
+              <path d="M180 65 V105" stroke="#ff4545"/>
+              <path d="M180 145 V185" stroke="#ffd43b"/>
+              <path d="M180 225 V265" stroke="#00d9ff"/>
+              <path d="M180 305 V345" stroke="#00ff77"/>
+              <path d="M180 385 V425" stroke="#ff8c42"/>
+              <path d="M180 465 V505" stroke="#c084fc"/>
+            </g>
+
+            <g font-size="13" text-anchor="middle"
+              fill="white" font-weight="bold">
+
+              <g onclick="showWiringInfo('Battery')" style="cursor:pointer">
+                <rect x="85" y="20" width="190" height="45"
+                  rx="8" fill="#153957" stroke="#ff4545" stroke-width="2"/>
+                <text x="180" y="48">🔋 BATTERY</text>
+              </g>
+
+              <g onclick="showWiringInfo('Main Fuse')" style="cursor:pointer">
+                <rect x="85" y="105" width="190" height="40"
+                  rx="8" fill="#153957" stroke="#ffd43b" stroke-width="2"/>
+                <text x="180" y="130">MAIN FUSE</text>
+              </g>
+
+              <g onclick="showWiringInfo('Ignition Switch')" style="cursor:pointer">
+                <rect x="85" y="185" width="190" height="40"
+                  rx="8" fill="#153957" stroke="#00d9ff" stroke-width="2"/>
+                <text x="180" y="210">IGNITION SWITCH</text>
+              </g>
+
+              <g onclick="showWiringInfo('ECU')" style="cursor:pointer">
+                <rect x="85" y="265" width="190" height="40"
+                  rx="8" fill="#153957" stroke="#00ff77" stroke-width="2"/>
+                <text x="180" y="290">ECU</text>
+              </g>
+
+              <g onclick="showWiringInfo('Ignition Coil')" style="cursor:pointer">
+                <rect x="85" y="345" width="190" height="40"
+                  rx="8" fill="#153957" stroke="#ff8c42" stroke-width="2"/>
+                <text x="180" y="370">IGNITION COIL</text>
+              </g>
+
+              <g onclick="showWiringInfo('Fuel Pump')" style="cursor:pointer">
+                <rect x="85" y="425" width="190" height="40"
+                  rx="8" fill="#153957" stroke="#c084fc" stroke-width="2"/>
+                <text x="180" y="450">FUEL PUMP</text>
+              </g>
+
+              <g onclick="showWiringInfo('Sensors')" style="cursor:pointer">
+                <rect x="85" y="505" width="190" height="40"
+                  rx="8" fill="#153957" stroke="#00d9ff" stroke-width="2"/>
+                <text x="180" y="530">SENSORS</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div id="wiringInfo" class="panel">
+          <h3>COMPONENT INFORMATION</h3>
+          <p>Tap any component in the diagram to learn its function.</p>
+        </div>
+
+        <p style="color:#ffcc66">
+          Learning schematic only. This is not a verified factory wiring diagram.
+        </p>
+
+        <button class="action-btn secondary"
+          onclick="showBikes()">← BACK TO BIKES</button>
+      </div>
+    `;
+    return;
+  }
+
+  // OTHER BIKE DIAGRAMS
   getContent().innerHTML = `
     <div class="panel">
       <h2>⚡ ELECTRICAL WIRING</h2>
       <p>${bikes[index]}</p>
-
       <div class="diagram-box">
         <svg viewBox="0 0 340 430" width="100%">
           <g fill="#153957" stroke="#00cfff" stroke-width="2">
@@ -349,14 +434,12 @@ function showDiagram(index) {
             <rect x="90" y="215" width="160" height="48" rx="8"/>
             <rect x="90" y="315" width="160" height="48" rx="8"/>
           </g>
-
           <g fill="white" font-size="14" text-anchor="middle">
             <text x="170" y="44">BATTERY</text>
             <text x="170" y="144">MAIN FUSE</text>
             <text x="170" y="244">IGNITION</text>
             <text x="170" y="344">ECU</text>
           </g>
-
           <g stroke="#ff4545" stroke-width="4">
             <path d="M170 63 V115"/>
           </g>
@@ -368,22 +451,37 @@ function showDiagram(index) {
           </g>
         </svg>
       </div>
-
       <p style="color:#ffcc66">
         Illustrative learning diagram, not a factory wiring diagram.
       </p>
-
-      <p>Verify actual pin numbers and wire colours using the correct service manual.</p>
-
-      <button class="action-btn secondary" onclick="showBikes()">
-        ← BACK TO BIKES
-      </button>
+      <button class="action-btn secondary"
+        onclick="showBikes()">← BACK TO BIKES</button>
     </div>
   `;
 }
 
-// 3D EXPLORER SCREEN
+// COMPONENT INFORMATION
 
+function showWiringInfo(component) {
+  const information = {
+    "Battery": "Stores electrical energy and supplies power to the motorcycle.",
+    "Main Fuse": "Protects the main electrical circuit from excessive current.",
+    "Ignition Switch": "Controls the ignition power supply.",
+    "ECU": "Controls engine management using information from sensors.",
+    "Ignition Coil": "Produces high voltage required for the spark plug.",
+    "Fuel Pump": "Supplies pressurised fuel to the fuel injection system.",
+    "Sensors": "Send engine operating information to the ECU."
+  };
+
+  const box = document.getElementById("wiringInfo");
+
+  if (box) {
+    box.innerHTML = `
+      <h3>⚙ ${escapeHTML(component)}</h3>
+      <p>${escapeHTML(information[component] || "Component information unavailable.")}</p>
+    `;
+  }
+}
 function show3DBike(index) {
   cleanup3D();
   closeMenu();
